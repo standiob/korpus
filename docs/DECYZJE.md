@@ -12,3 +12,5 @@
   `/blog/category/...`), bez końcowego ukośnika (Next przekierowuje 308). Powód: zachowanie SEO.
 - **D-07 (2026-12-11)** Nowy serwis zastępuje całą stronę korpus.com.pl (cała treść WordPressa
   przenoszona do Strapi, WordPress do wyłączenia po migracji). Powód: wybór Bartosza.
+- **D-08 (2026-12-11)** Do czasu podłączenia Axepty zapisy online są wyłączone w całym serwisie
+  (`PAYMENT_PROVIDER=none`); strona pokazuje wydarzenia bez formularza. Powód: wybór Bartosza.

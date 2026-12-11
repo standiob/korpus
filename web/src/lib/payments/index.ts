@@ -3,7 +3,7 @@ import { MockProvider } from "./mock";
 import { AxeptaProvider } from "./axepta";
 
 export function getPaymentProvider(): PaymentProvider {
-  const name = process.env.PAYMENT_PROVIDER ?? "mock";
+  const name = process.env.PAYMENT_PROVIDER ?? "none";
   switch (name) {
     case "axepta":
       return new AxeptaProvider();

@@ -83,6 +83,11 @@ export default async function EventPage({ params }: Props) {
             ) : (
               <div className="rounded bg-sand p-6 text-center">
                 <p className="font-display text-lg font-bold">{STATE_LABEL[state]}</p>
+                {state === "paused" && (
+                  <p className="mt-2 text-sm">
+                    Zapisy i płatności online uruchomimy wkrótce. Śledź nasz Facebook i bloga.
+                  </p>
+                )}
                 {state === "notYet" && event.registrationOpen && (
                   <p className="mt-2 text-sm">Zapisy ruszają {formatDate(event.registrationOpen)}.</p>
                 )}

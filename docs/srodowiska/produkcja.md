@@ -22,8 +22,9 @@ docker compose up -d --build
 Potem: administrator w `https://cms.korpus.com.pl/admin`, token API Full access → `.env`
 (`STRAPI_API_TOKEN`), `docker compose up -d web`, import treści (`scripts/wp-import`).
 
-Płatności: do czasu podłączenia Axepty `PAYMENT_PROVIDER` nie może być `mock` na produkcji
-(endpoint symulatora jest tam zablokowany).
+Płatności: do czasu podłączenia Axepty `PAYMENT_PROVIDER=none` — zapisy online wyłączone (D-08).
+Włączenie: dane Axepty w `.env`, `PAYMENT_PROVIDER=axepta`, `docker compose up -d web`.
+Symulator `mock` jest na produkcji zablokowany.
 
 ## Cofnięcie
 
