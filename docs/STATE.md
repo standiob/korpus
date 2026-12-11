@@ -28,7 +28,7 @@ mailem, blog i strony pod adresami z WordPressa, eksporty CSV w panelu.
 
 ## Co dalej
 
-- Decyzja: cały korpus.com.pl w nowym serwisie czy osobna subdomena zapisów.
+- Przeniesienie całej strony (D-07): import, przegląd stron WPBakery, przekierowania, wyłączenie WP.
 - Import treści z korpus.com.pl (skrypt uruchamiany z maszyny, która widzi stronę — np. VPS).
 - Strona główna: zdjęcie z karuzeli, kafelki i zespół jako strona `strona-glowna` (z importu).
 - Dane konta Axepta Korpusu (sandbox, potem produkcja), SMTP, `INVOICE_EMAIL`.
@@ -36,7 +36,7 @@ mailem, blog i strony pod adresami z WordPressa, eksporty CSV w panelu.
 
 ## Co blokuje
 
-- Brak danych konta Axepta Korpusu i decyzji o zakresie (cała strona / subdomena).
+- Brak danych konta Axepta Korpusu i hostingu.
 
 ---
 

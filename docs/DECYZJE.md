@@ -10,3 +10,5 @@
 - **D-05 (2026-12-11)** Serwis tylko po polsku (strona źródłowa nie ma wersji EN).
 - **D-06 (2026-12-11)** Adresy URL jak w WordPressie (strony, `/blog/rrrr/mm/dd/slug`,
   `/blog/category/...`), bez końcowego ukośnika (Next przekierowuje 308). Powód: zachowanie SEO.
+- **D-07 (2026-12-11)** Nowy serwis zastępuje całą stronę korpus.com.pl (cała treść WordPressa
+  przenoszona do Strapi, WordPress do wyłączenia po migracji). Powód: wybór Bartosza.

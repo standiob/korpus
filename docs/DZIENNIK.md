@@ -8,7 +8,7 @@
 
 ## Czeka na człowieka
 
-- 2026-12-11 — zakres: cały korpus.com.pl czy subdomena zapisów.
+
 - 2026-12-11 — dane konta Axepta Korpusu (sandbox i produkcja), skrzynka SMTP, adres do faktur.
 - 2026-12-11 — hosting (VPS) i dostęp do DNS korpus.com.pl.
 
