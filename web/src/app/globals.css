@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/* Tokeny przeniesione ze strony korpus.com.pl (motyw Bridge) — patrz docs/DESIGN.md */
+@theme {
+  --color-brown: #663300;
+  --color-brown-dark: #4d2600;
+  --color-cream: #f9f6f0;
+  --color-sand: #f4ead4;
+  --color-ink: #1e1916;
+  --color-sea: #366b88;
+  --color-sea-dark: #2a5369;
+  --color-amber: #ffb74d;
+  --color-snow: #faf9f9;
+  --color-danger: #b3261e;
+
+  --font-sans: var(--font-raleway), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-footer: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.625;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+}
+
+/* Nagłówki sekcji jak w Bridge: h2 niebieskie, wersaliki, rozstrzelone */
+.section-title {
+  font-family: var(--font-display);
+  color: var(--color-sea);
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  display: inline-block;
+  border-radius: 4px;
+  background: var(--color-brown);
+  padding: 0.75rem 1.75rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  transition: background 0.2s;
+}
+.btn-primary:hover {
+  background: var(--color-sea);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+}
+
+/* Treści richtext z CMS (także HTML przeniesiony z WordPressa) */
+.prose-cms {
+  overflow-wrap: anywhere;
+}
+.prose-cms h1 {
+  margin: 1.25em 0 0.5em;
+  font-size: 2.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.prose-cms h2 {
+  margin: 1.5em 0 0.5em;
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-sea);
+  line-height: 1.25;
+}
+.prose-cms h3 {
+  margin: 1.25em 0 0.5em;
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--color-brown);
+}
+.prose-cms h4,
+.prose-cms h5,
+.prose-cms h6 {
+  margin: 1em 0 0.4em;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.prose-cms p {
+  margin-bottom: 0.9em;
+}
+.prose-cms ul,
+.prose-cms ol {
+  margin: 0.75em 0 0.9em 1.5em;
+  list-style: disc;
+}
+.prose-cms ol {
+  list-style: decimal;
+}
+.prose-cms li {
+  margin-bottom: 0.25em;
+}
+.prose-cms a {
+  color: var(--color-sea);
+  text-decoration: underline;
+}
+.prose-cms a:hover {
+  color: var(--color-brown);
+}
+.prose-cms img {
+  height: auto;
+  max-width: 100%;
+  border-radius: 4px;
+  margin: 1rem 0;
+}
+.prose-cms figure {
+  margin: 1rem 0;
+}
+.prose-cms figcaption {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+.prose-cms blockquote {
+  border-left: 4px solid var(--color-brown);
+  margin: 1rem 0;
+  padding: 0.25rem 1rem;
+  font-style: italic;
+}
+.prose-cms iframe {
+  max-width: 100%;
+  margin: 1rem 0;
+}
+.prose-cms .table-wrap {
+  margin: 1rem 0 1.25rem;
+  overflow-x: auto;
+}
+.prose-cms table {
+  border-collapse: collapse;
+}

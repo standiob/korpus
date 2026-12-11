@@ -1,0 +1,20 @@
+# ARCHITEKTURA — Korpus
+
+## Moduły
+
+| Moduł | Gdzie | Rola |
+|---|---|---|
+| Strona | `web/src/app` | Next.js (App Router, tylko PL). Strony: `/`, `/zapisy`, `/zapisy/[slug]` (+`/regulamin`), `/zapisy/potwierdzenie`, `/blog` (+`/page/N`), `/blog/rrrr/mm/dd/slug`, `/blog/category/...`, `/[...path]` (strony CMS). |
+| Zapisy | `web/src/app/api/registrations/route.ts`, `web/src/components/RegistrationForm.tsx` | Walidacja (zod), okno zapisów, limit miejsc, ceny z CMS, utworzenie zgłoszenia, inicjacja płatności. |
+| Płatności | `web/src/lib/payments/` | Abstrakcja `PaymentProvider`: `axepta` (BLIK, przelew online, webhook z podpisem sha256) i `mock` (dev). Bez zmian względem WrzosRun. |
+| Finalizacja | `web/src/lib/registrations.ts`, `web/src/app/api/payments/webhook` | Webhook → `paid` + maile (idempotentnie). |
+| Maile | `web/src/lib/mailer.ts` | SMTP (nodemailer): potwierdzenie z listą uczestników, prośba o fakturę. |
+| Klient CMS | `web/src/lib/strapi.ts` | REST Strapi; treści publiczne bez tokenu, zgłoszenia tylko z tokenem. |
+| CMS | `cms/` | Strapi 5: `event` (+komponent `event.option`), `registration` (+komponent `registration.participant`), `post`, `category`, `page`. Cron wygasza nieopłacone zgłoszenia po 24 h. |
+| Eksporty | `cms/src/plugins/registration-exports` | Panel „Eksporty”: CSV uczestników i wpłat dla wybranego wydarzenia (tylko opłacone). |
+| Import WP | `scripts/wp-import/import.mjs` | WP REST (lista) + wyrenderowany HTML (treść) → czyszczenie → Strapi; media do biblioteki Strapi. |
+
+## Przepływ zapisu
+
+Formularz → `POST /api/registrations` → zgłoszenie `pending` w Strapi → Axepta (redirect BLIK/PBL)
+→ powrót na `/zapisy/potwierdzenie` → webhook `POST /api/payments/webhook` → `paid`, maile.

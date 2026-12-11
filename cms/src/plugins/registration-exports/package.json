@@ -1,0 +1,29 @@
+{
+  "name": "registration-exports",
+  "version": "0.1.0",
+  "description": "Eksport list uczestników i rozmiarów koszulek",
+  "strapi": {
+    "name": "registration-exports",
+    "displayName": "Eksporty",
+    "description": "CSV: pomiar czasu / koszulki",
+    "kind": "plugin"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./strapi-admin": {
+      "source": "./admin/src/index.tsx",
+      "import": "./admin/src/index.tsx",
+      "require": "./admin/src/index.tsx",
+      "default": "./admin/src/index.tsx"
+    },
+    "./strapi-server": "./strapi-server.js"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "@strapi/strapi": "^5.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.0.0",
+    "styled-components": "^6.0.0"
+  }
+}

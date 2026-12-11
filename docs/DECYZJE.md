@@ -1,0 +1,12 @@
+# DECYZJE — Korpus
+
+- **D-01 (2026-12-11)** Projekt powstaje na ramach WrzosRun w nowym repo `standiob/korpus`; repo
+  `wrzos` pozostaje bez zmian. Powód: polecenie Bartosza.
+- **D-02 (2026-12-11)** Bramka płatności: Axepta (BLIK + przelew online), jak we WrzosRun, na koncie
+  Korpusu. Powód: polecenie Bartosza.
+- **D-03 (2026-12-11)** Styl graficzny i treści 1:1 z korpus.com.pl. Powód: polecenie Bartosza.
+- **D-04 (2026-12-11)** Jedna płatność może obejmować rodzinę, drużynę lub klasę — zgłoszenie
+  = osoba kontaktowa + lista uczestników. Powód: odpowiedź Bartosza.
+- **D-05 (2026-12-11)** Serwis tylko po polsku (strona źródłowa nie ma wersji EN).
+- **D-06 (2026-12-11)** Adresy URL jak w WordPressie (strony, `/blog/rrrr/mm/dd/slug`,
+  `/blog/category/...`), bez końcowego ukośnika (Next przekierowuje 308). Powód: zachowanie SEO.

@@ -1,0 +1,43 @@
+{
+  "kind": "collectionType",
+  "collectionName": "registrations",
+  "info": {
+    "singularName": "registration",
+    "pluralName": "registrations",
+    "displayName": "Zgłoszenie",
+    "description": "Zgłoszenie na wydarzenie: osoba kontaktowa + uczestnicy, jedna płatność (tworzone przez API frontendu)"
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "event": { "type": "relation", "relation": "manyToOne", "target": "api::event.event" },
+    "firstName": { "type": "string", "required": true },
+    "lastName": { "type": "string", "required": true },
+    "email": { "type": "email", "required": true },
+    "phone": { "type": "string", "required": true },
+    "city": { "type": "string" },
+    "teamName": { "type": "string" },
+    "notes": { "type": "text" },
+    "participants": { "type": "component", "repeatable": true, "component": "registration.participant" },
+    "participantsCount": { "type": "integer", "min": 1 },
+    "paymentStatus": {
+      "type": "enumeration",
+      "enum": ["pending", "paid", "expired", "cancelled"],
+      "default": "pending",
+      "required": true,
+      "description": "Status płatności (nie mylić z zarezerwowanym 'status' Strapi 5)"
+    },
+    "amountGr": { "type": "integer", "description": "Kwota w groszach" },
+    "paymentProvider": { "type": "string" },
+    "paymentId": { "type": "string", "description": "Identyfikator transakcji w bramce" },
+    "paidAt": { "type": "datetime" },
+    "wantsInvoice": { "type": "boolean", "default": false },
+    "invoiceName": { "type": "string" },
+    "invoiceNip": { "type": "string" },
+    "invoiceAddress": { "type": "text" },
+    "invoiceEmail": { "type": "email" },
+    "rulesAccepted": { "type": "boolean", "required": true },
+    "privacyAccepted": { "type": "boolean", "required": true },
+    "guardianConsentAccepted": { "type": "boolean", "default": false, "description": "Zgoda opiekuna za uczestników małoletnich" },
+    "imageConsentAccepted": { "type": "boolean", "default": false }
+  }
+}

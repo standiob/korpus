@@ -1,0 +1,13 @@
+{
+  "collectionName": "components_event_options",
+  "info": {
+    "displayName": "Opcja udziału",
+    "description": "Wariant/kategoria uczestnika z ceną, np. Dorosły, Dziecko do 12 lat, Kajak 2-os."
+  },
+  "options": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "price": { "type": "decimal", "required": true, "min": 0 },
+    "description": { "type": "string" }
+  }
+}

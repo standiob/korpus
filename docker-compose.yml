@@ -1,0 +1,91 @@
+# Wdrożenie produkcyjne (VPS, np. przez Dokploy/Coolify lub docker compose up -d).
+# Wymagany plik .env z sekretami — patrz README.md.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-korpus}
+      POSTGRES_USER: ${DATABASE_USERNAME:-strapi}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?ustaw DATABASE_PASSWORD w .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USERNAME:-strapi}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cms:
+    build: ./cms
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 1337
+      APP_KEYS: ${APP_KEYS:?}
+      API_TOKEN_SALT: ${API_TOKEN_SALT:?}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:?}
+      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${DATABASE_NAME:-korpus}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-strapi}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      DATABASE_SSL: "false"
+    volumes:
+      - cms-uploads:/app/public/uploads
+    ports:
+      - "127.0.0.1:1337:1337"
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://korpus.com.pl}
+        NEXT_PUBLIC_ANALYTICS_SRC: ${NEXT_PUBLIC_ANALYTICS_SRC:-}
+        NEXT_PUBLIC_ANALYTICS_DOMAIN: ${NEXT_PUBLIC_ANALYTICS_DOMAIN:-}
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+    restart: unless-stopped
+    depends_on:
+      - cms
+    environment:
+      NODE_ENV: production
+      # API wewnętrzne (sieć Dockera)
+      STRAPI_URL: http://cms:1337
+      # Publiczny URL mediów dla <Image> / przeglądarki (nie używaj http://cms:1337)
+      STRAPI_MEDIA_URL: ${STRAPI_MEDIA_URL:-https://cms.korpus.com.pl}
+      STRAPI_API_TOKEN: ${STRAPI_API_TOKEN:?}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://korpus.com.pl}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+      AXEPTA_MERCHANT_ID: ${AXEPTA_MERCHANT_ID:-}
+      AXEPTA_API_TOKEN: ${AXEPTA_API_TOKEN:-}
+      AXEPTA_SERVICE_ID: ${AXEPTA_SERVICE_ID:-}
+      AXEPTA_SERVICE_KEY: ${AXEPTA_SERVICE_KEY:-}
+      AXEPTA_API_URL: ${AXEPTA_API_URL:-}
+      PAYMENT_RETURN_BASE_URL: ${PAYMENT_RETURN_BASE_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-Złotowski Korpus Ekspedycyjny <no-reply@korpus.com.pl>}
+      INVOICE_EMAIL: ${INVOICE_EMAIL:-}
+      NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-kontakt@korpus.com.pl}
+      NEXT_PUBLIC_CONTACT_PHONE: ${NEXT_PUBLIC_CONTACT_PHONE:-}
+      NEXT_PUBLIC_ANALYTICS_SRC: ${NEXT_PUBLIC_ANALYTICS_SRC:-}
+      NEXT_PUBLIC_ANALYTICS_DOMAIN: ${NEXT_PUBLIC_ANALYTICS_DOMAIN:-}
+      NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  db-data:
+  cms-uploads:

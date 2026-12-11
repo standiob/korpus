@@ -1,0 +1,15 @@
+{
+  "collectionName": "components_registration_participants",
+  "info": {
+    "displayName": "Uczestnik",
+    "description": "Osoba objęta zgłoszeniem (jedna płatność może obejmować rodzinę, drużynę, klasę)"
+  },
+  "options": {},
+  "attributes": {
+    "firstName": { "type": "string", "required": true },
+    "lastName": { "type": "string", "required": true },
+    "birthDate": { "type": "date" },
+    "option": { "type": "string", "required": true },
+    "priceGr": { "type": "integer", "min": 0 }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "wp-import",
+  "private": true,
+  "type": "module",
+  "description": "Jednorazowy import treści z WordPressa korpus.com.pl do Strapi",
+  "scripts": { "import": "node import.mjs" },
+  "dependencies": { "cheerio": "^1.0.0", "sanitize-html": "^2.13.0" }
+}
