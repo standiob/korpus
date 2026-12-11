@@ -32,11 +32,11 @@ mailem, blog i strony pod adresami z WordPressa, eksporty CSV w panelu.
 - Import treści z korpus.com.pl (skrypt uruchamiany z maszyny, która widzi stronę — np. VPS).
 - Strona główna: zdjęcie z karuzeli, kafelki i zespół jako strona `strona-glowna` (z importu).
 - Dane konta Axepta Korpusu (sandbox, potem produkcja), SMTP, `INVOICE_EMAIL`.
-- Hosting/VPS, domena i DNS, wdrożenie, przekierowania z WordPressa.
+- Wdrożenie na VPS Wrzosa (Docker + Caddy, `docs/srodowiska/produkcja.md`) — czeka na zgodę Bartosza; potem DNS i przekierowania.
 
 ## Co blokuje
 
-- Brak danych konta Axepta Korpusu i hostingu.
+- Wdrożenie wstrzymane do zgody Bartosza; zapisy online wyłączone do podłączenia Axepty (D-08).
 
 ---
 
