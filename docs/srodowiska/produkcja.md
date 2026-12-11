@@ -8,8 +8,27 @@
 | Sekrety | plik `.env` w katalogu projektu na VPS (wzór: `.env.production.example`) — wartości tylko tam |
 | Wolumeny | `korpus_db-data` (PostgreSQL), `korpus_cms-uploads` (media) |
 
-Stan: nierozpoczęte (2026-12-11). Reverse proxy z TLS — ten sam, który obsługuje wrzos.run
-(do potwierdzenia, jaki: Caddy / nginx / panel).
+Stan: nierozpoczęte (2026-12-11). Reverse proxy: **Caddy** — ten sam, który obsługuje wrzos.run
+(sprawdzone 2026-12-11: nagłówek `via: 1.1 Caddy`, HTTP/3 `alt-svc`). Do Caddyfile na VPS dopisać:
+
+```caddyfile
+korpus.com.pl, www.korpus.com.pl {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3010
+}
+
+cms.korpus.com.pl {
+	encode zstd gzip
+	request_body {
+		max_size 200MB
+	}
+	reverse_proxy 127.0.0.1:1347
+}
+```
+
+Jeśli Caddy działa w kontenerze, zamiast `127.0.0.1` użyj adresu hosta (`host.docker.internal`
+z `extra_hosts: host-gateway`) albo wspólnej sieci Dockera z usługami `web`/`cms`.
+Po przepięciu DNS (A/AAAA `korpus.com.pl`, `www`, `cms` → IP VPS) Caddy sam wystawi certyfikaty.
 
 ## Wdrożenie
 
