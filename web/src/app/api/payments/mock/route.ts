@@ -7,7 +7,10 @@ import { completePayment } from "@/lib/registrations";
  * i przekierowuje na stronę potwierdzenia.
  */
 export async function GET(req: Request) {
-  if ((process.env.PAYMENT_PROVIDER ?? "mock") !== "mock") {
+  // Na produkcji symulator płatności jest wyłączony — inaczej każdy mógłby „opłacić” zgłoszenie.
+  const mockAllowed =
+    process.env.NODE_ENV !== "production" || process.env.ALLOW_MOCK_PAYMENTS === "true";
+  if ((process.env.PAYMENT_PROVIDER ?? "mock") !== "mock" || !mockAllowed) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
