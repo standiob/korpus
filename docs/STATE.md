@@ -36,8 +36,8 @@ mailem, blog i strony pod adresami z WordPressa, eksporty CSV w panelu.
 
 ## Co dalej
 
-- Dalsze porównanie z oryginałem po kolejnym imporcie (komputer Bartosza); rezerwacja wiaty
-  (Bookero czy nowy system — pytanie do Bartosza).
+- Dalsze porównanie z oryginałem po kolejnym imporcie (komputer Bartosza); sprawdzenie widżetu
+  Bookero na /wiata (D-09).
 - Przeniesienie całej strony (D-07): przegląd stron, przekierowania, wyłączenie WP.
 - Dane konta Axepta Korpusu (sandbox, potem produkcja), SMTP, `INVOICE_EMAIL`.
 - Wdrożenie na VPS Wrzosa (Docker + Caddy, `docs/srodowiska/produkcja.md`) — czeka na zgodę Bartosza; potem DNS i przekierowania.

@@ -75,3 +75,9 @@ półprzezroczystym polu i przyciskiem KONTAKT (→ `#kontakt`), zespół z kres
 wyższa, nagłówek ze zdjęciem 290 px, nowe pole `page.showTitle` (strony bez paska tytułu w WP),
 wpis w układzie Bridge (zdjęcie, data, tytuł; kolumna 1100 px), ikony społecznościowe w stopce.
 Nowy formularz kontaktowy na stronie głównej (`/api/contact`, `CONTACT_EMAIL`).
+
+## 2026-12-12 — Bookero zostaje (D-09)
+
+Bartosz wybrał pozostawienie rezerwacji wiaty w Bookero. Import zachowuje widżet jako `div.wp-bookero`
+(id, typ, adres skryptu z bookero.pl), `CmsContent` dokłada `BookeroWidget`, który ładuje skrypt.
+Sprawdzone na atrapie WP (znacznik w treści); działanie widżetu do sprawdzenia na prawdziwej stronie.

@@ -384,6 +384,7 @@ function restructure($) {
     else if (mark?.startsWith("col-")) {
       el.attribs = { class: `wp-col wp-col-${mark.slice(4)}${$el.is(".lvca-grid-item") ? " wp-center" : ""}` };
     }
+    else if (/\bwp-bookero\b/.test(cls)) continue;
     else if (/\bwp-(gallery|carousel|hero-text|hero)\b/.test(cls)) el.attribs = { class: cls.match(/wp-(gallery|carousel|hero-text|hero)/)[0] };
     else if (mark === "center" || mark === "team") el.attribs = { class: `wp-${mark}` };
     else {
@@ -417,7 +418,7 @@ function tidy(html) {
     // Puste elementy precz — z wyjątkiem tych, w których (także głębiej) jest obraz, ramka lub wideo.
     $("div, p, span, strong, em, i, b, a, h1, h2, h3, h4, h5, h6, figure").each((_, el) => {
       const $el = $(el);
-      if (!$el.text().trim() && !hasMedia($el)) {
+      if (!$el.text().trim() && !hasMedia($el) && !$el.is(".wp-bookero") && !$el.find(".wp-bookero").length) {
         $el.remove();
         changed = true;
       }
@@ -445,7 +446,22 @@ async function cleanContent(html) {
     .filter((_, el) => !$(el).closest(".latest_post_holder, .vc_grid").length)
     .remove();
   $("[class*=vc_hidden-lg][class*=vc_hidden-md][class*=vc_hidden-sm][class*=vc_hidden-xs]").remove();
-  $("script, style, .vc_empty_space, [id^=bookero], .bookero, form, .wpcf7, .vc_grid-load-more, .vc_grid-pagination").remove();
+  // Widżet rezerwacji Bookero (np. wiata) zostaje (D-09): zapamiętujemy jego id i typ, a skrypt
+  // ładuje na stronie komponent BookeroWidget.
+  $("script").each((_, el) => {
+    const code = $(el).html() || "";
+    if (!/bookero_config/.test(code)) return;
+    const id = code.match(/\bid\s*:\s*['"]([\w-]+)['"]/)?.[1];
+    const type = code.match(/\btype\s*:\s*['"]([\w-]+)['"]/)?.[1] || "calendar";
+    const src = code.match(/['"]((?:https?:)?\/\/[\w.-]*bookero\.pl\/[^'"]+\.js)['"]/)?.[1] || "";
+    if (id && !$("[data-bookero-id]").length) {
+      $(el).replaceWith(
+        `<div class="wp-bookero" data-bookero-id="${esc(id)}" data-bookero-type="${esc(type)}" data-bookero-src="${esc(src)}"></div>`
+      );
+    }
+  });
+  $("[id^=bookero]").filter((_, el) => !$(el).is(".wp-bookero")).remove();
+  $("script, style, .vc_empty_space, .bookero, form, .wpcf7, .vc_grid-load-more, .vc_grid-pagination").remove();
   $("iframe").each((_, el) => {
     const $el = $(el);
     const real = $el.attr("data-src-cmplz") || $el.attr("data-src");
@@ -509,11 +525,12 @@ async function cleanContent(html) {
       iframe: ["src", "width", "height", "allowfullscreen", "title"],
       video: ["src", "poster", "controls", "width", "height"],
       source: ["src", "type"],
+      div: ["data-bookero-id", "data-bookero-type", "data-bookero-src"],
       td: ["colspan", "rowspan"],
       th: ["colspan", "rowspan"],
     },
     allowedClasses: {
-      div: ["wp-row", "wp-posts", "wp-col", /^wp-col-\d+$/, "wp-gallery", "wp-carousel", "wp-hero", "wp-hero-text", "wp-center", "wp-team"],
+      div: ["wp-row", "wp-posts", "wp-col", /^wp-col-\d+$/, "wp-gallery", "wp-carousel", "wp-hero", "wp-hero-text", "wp-center", "wp-team", "wp-bookero"],
       h1: ["wp-section-title", "wp-card-title"], h2: ["wp-section-title", "wp-card-title"],
       h3: ["wp-section-title", "wp-card-title"], h4: ["wp-section-title", "wp-card-title"],
       figure: ["alignleft", "alignright", "aligncenter"],

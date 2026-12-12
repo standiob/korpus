@@ -14,3 +14,7 @@
   przenoszona do Strapi, WordPress do wyłączenia po migracji). Powód: wybór Bartosza.
 - **D-08 (2026-12-11)** Do czasu podłączenia Axepty zapisy online są wyłączone w całym serwisie
   (`PAYMENT_PROVIDER=none`); strona pokazuje wydarzenia bez formularza. Powód: wybór Bartosza.
+- **D-09 (2026-12-12)** Rezerwacja wiaty (i inne widżety Bookero ze starej strony) zostaje w Bookero:
+  import zamienia skrypt `bookero_config` na znacznik `div.wp-bookero` (id, typ, adres skryptu),
+  a komponent `BookeroWidget` ładuje widżet tylko z domeny bookero.pl. Powód: wybór Bartosza —
+  Bookero ma kalendarz zajętości i działa bez zmian dla Korpusu.

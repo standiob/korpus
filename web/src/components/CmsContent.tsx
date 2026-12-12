@@ -1,4 +1,5 @@
 import { marked, type Tokens } from "marked";
+import BookeroWidget from "@/components/BookeroWidget";
 
 const TABLE_STYLE =
   "width:max-content;max-width:100%;border-collapse:collapse;font-size:0.95rem;line-height:1.4;";
@@ -57,10 +58,13 @@ export default function CmsContent({ markdown }: { markdown: string }) {
   const isHtml = markdown.trimStart().startsWith("<");
   const html = styleTables(isHtml ? markdown : renderMarkdown(markdown));
   return (
-    <div
-      className="prose-cms max-w-none"
-      // Treść pochodzi wyłącznie od zaufanych redaktorów CMS (i z importu WordPressa)
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <>
+      <div
+        className="prose-cms max-w-none"
+        // Treść pochodzi wyłącznie od zaufanych redaktorów CMS (i z importu WordPressa)
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+      {html.includes("wp-bookero") && <BookeroWidget />}
+    </>
   );
 }

@@ -20,3 +20,5 @@ Formularz → `POST /api/registrations` → zgłoszenie `pending` w Strapi → A
 → powrót na `/zapisy/potwierdzenie` → webhook `POST /api/payments/webhook` → `paid`, maile.
 
 Formularz kontaktowy: `web/src/components/ContactForm.tsx` → `POST /api/contact` (zod, pole-pułapka) → `sendContactMessage` w `lib/mailer.ts` na `CONTACT_EMAIL` (domyślnie `NEXT_PUBLIC_CONTACT_EMAIL`); nic nie jest zapisywane.
+
+Widżet Bookero (D-09): `div.wp-bookero[data-bookero-id]` w treści → `components/BookeroWidget.tsx` ustawia `window.bookero_config` i ładuje skrypt z bookero.pl.
