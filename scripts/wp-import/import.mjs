@@ -209,7 +209,7 @@ function convertShortcodes(html) {
 
 const GALLERY = [
   ".qode-advanced-image-gallery", ".wpb_gallery", ".gallery", ".wpb_image_grid", ".gallery_holder",
-  ".q_image_gallery", ".qode-image-gallery", ".qode_image_gallery_holder", ".tiled-gallery", ".wp-block-gallery",
+  ".q_image_gallery", ".qode-image-gallery", ".qode_image_gallery_holder", ".qode_image_gallery_no_space", ".tiled-gallery", ".wp-block-gallery",
 ].join(", ");
 const SLIDER = [".q_slider", "sr7-module", ".qode_slider", ".carousel.slide", ".rev_slider_wrapper", "rs-module-wrap", ".q_slider"].join(", ");
 const BUTTON = "a.qbutton, a.vc_btn3, a.qode-btn, a.vc_general, .vc_btn3-container a, a.wp-block-button__link";
@@ -261,7 +261,9 @@ function restructure($) {
       const link = `<a href="${esc(full)}" target="_blank"><img src="${esc(full)}" alt="${esc($img.attr("alt") || caption)}"></a>`;
       items.push(caption ? `<figure>${link}<figcaption>${esc(caption)}</figcaption></figure>` : link);
     });
-    $g.replaceWith(items.length ? `<div class="wp-gallery">${items.join("")}</div>` : "");
+    // Karuzela Bridge (zdjęcia w jednym pasku) zostaje karuzelą, reszta to siatka miniatur.
+    const kind = $g.is(".qode_image_gallery_holder, .qode_image_gallery_no_space") ? "wp-carousel" : "wp-gallery";
+    $g.replaceWith(items.length ? `<div class="${kind}">${items.join("")}</div>` : "");
   });
 
   // Tła z obrazem w kolumnach (kafelki) → zwykły obraz na początku elementu.
@@ -305,6 +307,18 @@ function restructure($) {
     }
   });
 
+  $(".vc_align_center, .wpb_single_image.vc_align_center").each((_, el) => {
+    if (!$(el).attr("data-wp")) $(el).attr("data-wp", "center");
+  });
+  $(".q_team").attr("data-wp", "team");
+  $(".lvca-heading").each((_, el) => {
+    const $h = $(el).is("h1,h2,h3,h4,h5,h6") ? $(el) : $(el).find("h1,h2,h3,h4,h5,h6").first();
+    $h.attr("data-cls", "wp-section-title");
+  });
+  $(".lvca-title").attr("data-cls", "wp-card-title");
+  // Filmy w widżecie WPBakery wypełniają kolumnę (jak w oryginale), nie mają stałej szerokości.
+  $(".wpb_video_widget iframe, .fluid-width-video-wrapper iframe").removeAttr("width").removeAttr("height");
+
   // Zespół (Bridge q_team): imię i funkcja w osobnych wierszach.
   $(".q_team_name, .q_team_title_holder h4").each((_, el) => {
     el.tagName = "h4";
@@ -321,6 +335,20 @@ function restructure($) {
     const n = Number(($(el).attr("class") || "").match(/lvca-grid-desktop-(\d+)/)?.[1]) || 3;
     $(el).attr("data-wp", "row");
     $(el).find(".lvca-grid-item").attr("data-wp", `col-${Math.max(1, Math.round(12 / n))}`);
+  });
+  // Lista najnowszych wpisów Bridge (latest_post_holder three_columns) → siatka.
+  $(".latest_post_holder").each((_, el) => {
+    const cls = $(el).attr("class") || "";
+    const n = { two_columns: 2, three_columns: 3, four_columns: 4 }[cls.match(/(two|three|four)_columns/)?.[0]] || 3;
+    const $ul = $(el).children("ul").first();
+    $ul.children("li").each((_, li) => {
+      li.tagName = "div";
+      $(li).attr("data-wp", `col-${12 / n}`);
+    });
+    $ul.each((_, u) => {
+      u.tagName = "div";
+      $(u).attr("data-wp", "row");
+    });
   });
   $("[class*=vc_col-sm-], [class*=vc_col-md-], [class*=vc_col-lg-]").each((_, el) => {
     const $p = $(el).parent();
@@ -343,8 +371,11 @@ function restructure($) {
     const mark = $el.attr("data-wp");
     const cls = $el.attr("class") || "";
     if (mark === "row") el.attribs = { class: "wp-row" };
-    else if (mark?.startsWith("col-")) el.attribs = { class: `wp-col wp-col-${mark.slice(4)}` };
-    else if (/\bwp-(gallery|hero-text|hero)\b/.test(cls)) el.attribs = { class: cls.match(/wp-(gallery|hero-text|hero)/)[0] };
+    else if (mark?.startsWith("col-")) {
+      el.attribs = { class: `wp-col wp-col-${mark.slice(4)}${$el.is(".lvca-grid-item") ? " wp-center" : ""}` };
+    }
+    else if (/\bwp-(gallery|carousel|hero-text|hero)\b/.test(cls)) el.attribs = { class: cls.match(/wp-(gallery|carousel|hero-text|hero)/)[0] };
+    else if (mark === "center" || mark === "team") el.attribs = { class: `wp-${mark}` };
     else {
       const hasText = el.children.some((c) => c.type === "text" && c.data.trim());
       if (hasText) {
@@ -356,7 +387,11 @@ function restructure($) {
     }
   }
   $("a[data-wp=button]").each((_, el) => {
-    $(el).removeAttr("data-wp").attr("class", "wp-button");
+    const outline = /style-outline|qbutton.*white|outline/.test($(el).attr("class") || "");
+    $(el).removeAttr("data-wp").attr("class", outline ? "wp-button wp-button-outline" : "wp-button");
+  });
+  $("[data-cls]").each((_, el) => {
+    $(el).attr("class", $(el).attr("data-cls")).removeAttr("data-cls");
   });
   // Przyciski ze shortcodów
   $("a.qbutton").attr("class", "wp-button");
@@ -369,7 +404,8 @@ function tidy(html) {
   let changed = true;
   while (changed) {
     changed = false;
-    $("div, p").each((_, el) => {
+    // Puste elementy precz — z wyjątkiem tych, w których (także głębiej) jest obraz, ramka lub wideo.
+    $("div, p, span, strong, em, i, b, a, h1, h2, h3, h4, h5, h6, figure").each((_, el) => {
       const $el = $(el);
       if (!$el.text().trim() && !hasMedia($el)) {
         $el.remove();
@@ -395,7 +431,11 @@ function tidy(html) {
 async function cleanContent(html) {
   const $ = cheerio.load(convertShortcodes(html), null, false);
   $("noscript").filter((_, el) => !$(el).closest(SLIDER).length).remove();
-  $("script, style, .vc_empty_space, .post_info, h2.entry_title, .date, .post_image, [id^=bookero], .bookero, form, .wpcf7, .vc_grid-load-more, .vc_grid-pagination").remove();
+  $(".post_info, h2.entry_title, .date, .post_image")
+    .filter((_, el) => !$(el).closest(".latest_post_holder, .vc_grid").length)
+    .remove();
+  $("[class*=vc_hidden-lg][class*=vc_hidden-md][class*=vc_hidden-sm][class*=vc_hidden-xs]").remove();
+  $("script, style, .vc_empty_space, [id^=bookero], .bookero, form, .wpcf7, .vc_grid-load-more, .vc_grid-pagination").remove();
   $("iframe").each((_, el) => {
     const $el = $(el);
     const real = $el.attr("data-src-cmplz") || $el.attr("data-src");
@@ -463,9 +503,11 @@ async function cleanContent(html) {
       th: ["colspan", "rowspan"],
     },
     allowedClasses: {
-      div: ["wp-row", "wp-col", /^wp-col-\d+$/, "wp-gallery", "wp-hero", "wp-hero-text"],
+      div: ["wp-row", "wp-col", /^wp-col-\d+$/, "wp-gallery", "wp-carousel", "wp-hero", "wp-hero-text", "wp-center", "wp-team"],
+      h1: ["wp-section-title", "wp-card-title"], h2: ["wp-section-title", "wp-card-title"],
+      h3: ["wp-section-title", "wp-card-title"], h4: ["wp-section-title", "wp-card-title"],
       figure: ["alignleft", "alignright", "aligncenter"],
-      a: ["wp-button"],
+      a: ["wp-button", "wp-button-outline"],
       img: ["alignleft", "alignright", "aligncenter"],
     },
     // Kolor i wyrównanie nagłówków ustawiane w WPBakery (np. pomarańczowe, wyśrodkowane).
@@ -476,11 +518,6 @@ async function cleanContent(html) {
       },
     },
     allowedSchemesByTag: { iframe: ["https"] },
-    exclusiveFilter: (frame) =>
-      ["p", "span", "strong", "em", "i", "b", "h2", "h3", "h4"].includes(frame.tag) &&
-      !frame.text.trim() &&
-      !frame.mediaChildren?.length &&
-      !/<(img|iframe|br)/.test(frame.text),
   });
 
   // Treść renderujemy jako HTML; spłaszczamy białe znaki między tagami.
@@ -503,6 +540,7 @@ async function extract(link, selectors) {
   const res = await fetch(link);
   if (!res.ok) throw new Error(`HTTP ${res.status} ${link}`);
   const $ = cheerio.load(await res.text());
+  const hasPostImage = $(".blog_single .post_image img").length > 0;
   const $title = $(".title_outer .title").first();
   let titleImage = $title.find(".image img").attr("src") || bgUrl($title.attr("style")) || null;
   if (titleImage && !isUpload(titleImage)) titleImage = null;
@@ -512,9 +550,9 @@ async function extract(link, selectors) {
     // Slider strony głównej leży nad kontenerem treści (.content_inner > .q_slider).
     const slider = $(".q_slider").first();
     const before = slider.length && !el.find(slider).length && !el.is(slider) ? $.html(slider) : "";
-    return { html: before + (el.html() ?? ""), titleImage };
+    return { html: before + (el.html() ?? ""), titleImage, hasPostImage };
   }
-  return { html: "", titleImage };
+  return { html: "", titleImage, hasPostImage };
 }
 
 const excerptFrom = (html, max = 280) => {
@@ -596,7 +634,7 @@ async function importPosts() {
   const posts = (await wpJsonAll("posts", "id,slug,link,date_gmt,title,categories,featured_media,content")).slice(0, LIMIT);
   for (const p of posts) {
     try {
-      const { html } = await extract(p.link, [".blog_single .post_text_inner", ".post_text_inner", ".post_content_holder", ".entry-content"]);
+      const { html, hasPostImage } = await extract(p.link, [".blog_single .post_text_inner", ".post_text_inner", ".post_content_holder", ".entry-content"]);
       let content = await cleanContent(html);
       // Wpis złożony tylko z shortcodów: bierzemy treść z REST API.
       if (isThin(content) && p.content?.rendered) content = await cleanContent(p.content.rendered);
@@ -614,6 +652,8 @@ async function importPosts() {
           excerpt: excerptFrom(content),
           content,
           cover: cover?.id ?? null,
+          // Bridge pokazuje obraz wyróżniający nad wpisem; pusty szablon WPBakery — nie.
+          showCover: hasPostImage,
           categories: p.categories.map((id) => categoryIdByWp.get(id)).filter(Boolean),
         }
       );

@@ -47,7 +47,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {events.length > 0 && (
+      {/* Strona główna z WordPressa ma własne kafelki (m.in. Zapisy) — dodatkowe sekcje tylko bez niej. */}
+      {!home?.content && events.length > 0 && (
         <section className="mx-auto max-w-[1100px] px-4 py-14">
           <h2 className="section-title text-center">Najbliższe wydarzenia</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -58,7 +59,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {posts.length > 0 && (
+      {!home?.content && posts.length > 0 && (
         <section className="bg-sand">
           <div className="mx-auto max-w-[1100px] px-4 py-14">
             <h2 className="section-title text-center">Aktualności</h2>

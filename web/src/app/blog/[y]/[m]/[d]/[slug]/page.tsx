@@ -40,8 +40,6 @@ export default async function PostPage({ params }: Props) {
   const post = await load(await params);
   if (!post) notFound();
   const img = mediaUrl(post.cover);
-  // Plakat bywa jednocześnie obrazem wyróżniającym i pierwszym obrazem treści — pokazujemy raz.
-  const coverInContent = !!post.cover?.url && !!post.content?.includes(post.cover.url);
   return (
     <>
       <JsonLd
@@ -72,7 +70,7 @@ export default async function PostPage({ params }: Props) {
         }
       />
       <article className="mx-auto max-w-[860px] px-4 py-12">
-        {img && !coverInContent && (
+        {img && post.showCover !== false && (
           <Image
             src={img}
             alt={post.cover?.alternativeText ?? post.title}

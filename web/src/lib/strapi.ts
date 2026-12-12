@@ -71,6 +71,7 @@ export interface Post {
   excerpt?: string | null;
   content?: string | null;
   cover?: StrapiMedia | null;
+  showCover?: boolean | null;
   categories?: Category[];
   event?: Pick<KorpusEvent, "documentId" | "title" | "slug"> | null;
 }

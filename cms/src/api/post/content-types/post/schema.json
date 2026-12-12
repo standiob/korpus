@@ -37,6 +37,11 @@
         "images"
       ]
     },
+    "showCover": {
+      "type": "boolean",
+      "default": true,
+      "description": "Pokazuj obraz wyróżniający nad treścią wpisu"
+    },
     "categories": {
       "type": "relation",
       "relation": "manyToMany",

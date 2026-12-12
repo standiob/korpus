@@ -5,6 +5,9 @@
 - Odtwarzanie układu WPBakery (kolumny, galerie, slider, zespół) napisane na podstawie znanych
   znaczników Bridge, sprawdzone na atrapie — wynik na prawdziwej stronie do porównania na zrzutach.
 
+- Ramki (iframe) z importu są dopuszczane z dowolnego hosta https — przed wdrożeniem wrócić do listy
+  dozwolonych domen (YouTube, Google Maps, Traseo, Facebook i inne faktycznie użyte).
+
 ## Czeka na człowieka
 
 
@@ -49,3 +52,16 @@ zagnieżdżone `ol` („1. 1.”), `figure.alignleft` i `has-text-align-*`, adre
 kontener `.entry-content` (pusty szablon WPBakery), ramki z dowolnych hostów https (Traseo), kolor i
 wyrównanie nagłówków z inline style, usunięcie formularzy CF7 i „Load more”. Strony bez paska tytułu ze
 zdjęciem nie dostają obrazu wyróżniającego jako nagłówka; okładka wpisu nie dubluje plakatu z treści.
+
+## 2026-12-12 — trzecia runda
+
+Trzeci import: kafelki 4×2, karty, mapa Traseo, podpisy galerii, plakat obok listy, numeracja — zgodne.
+Poprawione po raporcie: filtr pustych elementów kasował akapity z samym zdjęciem w linku (71 obrazów
+na 6 adresach) — puste elementy usuwa teraz `tidy` z kontrolą zagnieżdżonych mediów; lista najnowszych
+wpisów (`latest_post_holder`) jako siatka z tytułami i datami; ukryte bloki `vc_hidden-*` pominięte;
+karuzela Bridge jako pasek przewijany (`wp-carousel`); slider na pełną szerokość z ramką tytułu;
+wyśrodkowanie (`vc_align_center`, kafelki Livemesh), zespół na beżowym tle, przyciski outline, filmy
+z widżetu WPBakery na szerokość kolumny, mapy Google na pełną szerokość; kolory nagłówków jak w
+oryginale (h2 amber, h3 #c76d51 wersaliki, tytuły sekcji i kart #333). Nowe pole `post.showCover`
+(Bridge pokazuje obraz wyróżniający tylko z `.post_image`). Strona główna z treścią WP bez dodatkowych
+sekcji wydarzeń i aktualności. Otwarte: formularz kontaktowy i rezerwacja wiaty (Bookero).

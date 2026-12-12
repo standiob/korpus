@@ -79,14 +79,15 @@ h6 {
   font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--color-sea);
+  color: var(--color-amber);
   line-height: 1.25;
 }
 .prose-cms h3 {
   margin: 1.25em 0 0.5em;
-  font-size: 1.375rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  color: var(--color-brown);
+  text-transform: uppercase;
+  color: #c76d51;
 }
 .prose-cms h4,
 .prose-cms h5,
@@ -217,7 +218,9 @@ h6 {
   opacity: 0.85;
 }
 .prose-cms .wp-hero {
-  margin: 0 0 2rem;
+  /* Slider na całą szerokość okna, jak w Bridge */
+  width: 100vw;
+  margin: -2.5rem 0 2rem calc(50% - 50vw);
 }
 .prose-cms .wp-hero img {
   width: 100%;
@@ -265,11 +268,13 @@ h6 {
   justify-content: center;
   gap: 1rem;
   padding: 1rem;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.08);
   text-align: center;
 }
 .prose-cms .wp-hero-text h2 {
   margin: 0;
+  padding: 0.4em 0.8em;
+  border: 3px solid #fff;
   color: #fff;
   font-size: clamp(1.5rem, 4vw, 3rem);
   font-weight: 700;
@@ -307,4 +312,97 @@ h6 {
 }
 .prose-cms iframe:not([width]) {
   width: 100%;
+}
+.prose-cms .wp-center {
+  text-align: center;
+}
+.prose-cms .wp-center img {
+  margin-left: auto;
+  margin-right: auto;
+}
+.prose-cms .wp-section-title {
+  color: #333;
+  font-size: 2rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+.prose-cms .wp-card-title {
+  color: #333;
+  font-size: 1.125rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+.prose-cms .wp-team {
+  text-align: center;
+}
+.prose-cms .wp-team img {
+  margin: 0 auto;
+}
+.prose-cms .wp-team h4 {
+  margin: 0;
+  padding: 1rem 0.5rem 0.25rem;
+  border-top: 3px solid var(--color-brown);
+  background: var(--color-sand);
+  color: var(--color-sea);
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+.prose-cms .wp-team p {
+  margin: 0;
+  padding: 0 0.5rem 1rem;
+  background: var(--color-sand);
+}
+.prose-cms a.wp-button-outline {
+  border: 2px solid var(--color-amber);
+  background: transparent;
+  color: var(--color-ink);
+}
+.prose-cms a.wp-button-outline:hover {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+.prose-cms .wp-carousel {
+  display: flex;
+  gap: 0;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  background: #7a7171;
+}
+.prose-cms .wp-carousel a {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+}
+.prose-cms .wp-carousel img {
+  height: 480px;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+}
+.prose-cms .wp-gallery figure {
+  position: relative;
+}
+.prose-cms .wp-gallery figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.5rem 0.5rem 0.4rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  color: #fff;
+  text-align: center;
+  opacity: 1;
+}
+.prose-cms .wp-gallery > figure:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+.prose-cms .wp-gallery > figure:last-child:nth-child(3n + 1) img {
+  aspect-ratio: auto;
+}
+.prose-cms iframe[src*="google.com/maps"] {
+  width: 100%;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
