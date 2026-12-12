@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import CmsContent from "@/components/CmsContent";
 import JsonLd from "@/components/JsonLd";
-import PageTitle from "@/components/PageTitle";
 import { getPost, mediaUrl, type Post } from "@/lib/strapi";
 import { formatDate } from "@/lib/events";
 import { dayRangeUtc, postPath } from "@/lib/paths";
@@ -53,23 +52,8 @@ export default async function PostPage({ params }: Props) {
           publisher: { "@type": "Organization", name: SITE_NAME },
         }}
       />
-      <PageTitle
-        title={post.title}
-        subtitle={
-          <>
-            {formatDate(post.date)}
-            {post.categories?.map((c) => (
-              <span key={c.slug}>
-                {" · "}
-                <Link href={`/blog/category/${c.slug}`} className="hover:underline">
-                  {c.name}
-                </Link>
-              </span>
-            ))}
-          </>
-        }
-      />
-      <article className="mx-auto max-w-[860px] px-4 py-12">
+      {/* Jak w Bridge: zdjęcie wpisu, pod nim data, kategorie i tytuł */}
+      <article className="mx-auto max-w-[1100px] px-4 py-12">
         {img && post.showCover !== false && (
           <Image
             src={img}
@@ -77,10 +61,22 @@ export default async function PostPage({ params }: Props) {
             width={post.cover?.width ?? 1200}
             height={post.cover?.height ?? 800}
             priority
-            sizes="(min-width: 860px) 860px, 100vw"
-            className="mb-8 h-auto w-full rounded"
+            sizes="(min-width: 1100px) 1100px, 100vw"
+            className="mb-6 h-auto w-full"
           />
         )}
+        <p className="font-display text-sm uppercase tracking-[1px] text-ink/60">
+          {formatDate(post.date)}
+          {post.categories?.map((c) => (
+            <span key={c.slug}>
+              {" · "}
+              <Link href={`/blog/category/${c.slug}`} className="hover:text-brown">
+                {c.name}
+              </Link>
+            </span>
+          ))}
+        </p>
+        <h1 className="mb-8 mt-2 font-display text-3xl font-bold leading-tight md:text-[38px]">{post.title}</h1>
         {post.event && (
           <p className="mb-8 rounded bg-sand p-4 text-center">
             <Link href={`/zapisy/${post.event.slug}`} className="btn-primary">

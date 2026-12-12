@@ -65,3 +65,13 @@ z widżetu WPBakery na szerokość kolumny, mapy Google na pełną szerokość; 
 oryginale (h2 amber, h3 #c76d51 wersaliki, tytuły sekcji i kart #333). Nowe pole `post.showCover`
 (Bridge pokazuje obraz wyróżniający tylko z `.post_image`). Strona główna z treścią WP bez dodatkowych
 sekcji wydarzeń i aktualności. Otwarte: formularz kontaktowy i rezerwacja wiaty (Bookero).
+
+## 2026-12-12 — czwarta runda
+
+Czwarty import: wszystkie brakujące obrazy wróciły (66/66 w podsumowaniu 2017), brak poziomego
+przewijania. Poprawki: tytuły sekcji Livemesh, `align`/`max-width` (logo GivingForce), karty listy
+wpisów (`wp-posts`), przyciski outline jako pełne pomarańczowe, slider wyższy z tytułem w
+półprzezroczystym polu i przyciskiem KONTAKT (→ `#kontakt`), zespół z kreską pod imieniem, karuzela
+wyższa, nagłówek ze zdjęciem 290 px, nowe pole `page.showTitle` (strony bez paska tytułu w WP),
+wpis w układzie Bridge (zdjęcie, data, tytuł; kolumna 1100 px), ikony społecznościowe w stopce.
+Nowy formularz kontaktowy na stronie głównej (`/api/contact`, `CONTACT_EMAIL`).

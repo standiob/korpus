@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CmsContent from "@/components/CmsContent";
+import ContactForm from "@/components/ContactForm";
 import EventCard from "@/components/EventCard";
 import PostCard from "@/components/PostCard";
 import { getPage, getPosts, getUpcomingEvents } from "@/lib/strapi";
@@ -29,6 +30,10 @@ export default async function HomePage() {
         <section className="mx-auto max-w-[1100px] px-4 py-10">
           <h1 className="sr-only">{ORG.name}</h1>
           <CmsContent markdown={home.content} />
+          {/* „Masz pytanie? Pytaj!” — w WordPressie był tu formularz Contact Form 7 */}
+          <div id="kontakt" className="scroll-mt-28 pt-4">
+            <ContactForm />
+          </div>
         </section>
       ) : (
         <section className="bg-brown-dark text-white">

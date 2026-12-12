@@ -239,6 +239,10 @@ function restructure($) {
       const t = $(a).text().trim();
       if (t && !links.some((l) => l.t === t)) links.push({ t, href: $(a).attr("href") });
     });
+    // Przycisk KONTAKT w sliderze nie ma adresu — prowadzi do formularza kontaktowego na stronie głównej.
+    if ($slide.find("sr7-txt").toArray().some((n) => /^kontakt$/i.test($(n).text().trim()))) {
+      links.push({ t: "KONTAKT", href: "#kontakt" });
+    }
     const text = title || links.length
       ? `<div class="wp-hero-text">${title ? `<h2>${esc(title)}</h2>` : ""}${links.map((l) => `<a class="qbutton" href="${esc(l.href)}">${esc(l.t)}</a>`).join("")}</div>`
       : "";
@@ -315,7 +319,12 @@ function restructure($) {
     const $h = $(el).is("h1,h2,h3,h4,h5,h6") ? $(el) : $(el).find("h1,h2,h3,h4,h5,h6").first();
     $h.attr("data-cls", "wp-section-title");
   });
-  $(".lvca-title").attr("data-cls", "wp-card-title");
+  $(".lvca-title").filter((_, el) => !$(el).closest(".lvca-heading").length).attr("data-cls", "wp-card-title");
+  // Wyrównanie atrybutem align (np. <p align="center">) → styl.
+  $("[align]").each((_, el) => {
+    const a = $(el).attr("align");
+    if (/^(left|center|right)$/i.test(a)) $(el).attr("style", `text-align:${a.toLowerCase()};${$(el).attr("style") || ""}`);
+  });
   // Filmy w widżecie WPBakery wypełniają kolumnę (jak w oryginale), nie mają stałej szerokości.
   $(".wpb_video_widget iframe, .fluid-width-video-wrapper iframe").removeAttr("width").removeAttr("height");
 
@@ -347,7 +356,7 @@ function restructure($) {
     });
     $ul.each((_, u) => {
       u.tagName = "div";
-      $(u).attr("data-wp", "row");
+      $(u).attr("data-wp", "posts");
     });
   });
   $("[class*=vc_col-sm-], [class*=vc_col-md-], [class*=vc_col-lg-]").each((_, el) => {
@@ -371,6 +380,7 @@ function restructure($) {
     const mark = $el.attr("data-wp");
     const cls = $el.attr("class") || "";
     if (mark === "row") el.attribs = { class: "wp-row" };
+    else if (mark === "posts") el.attribs = { class: "wp-row wp-posts" };
     else if (mark?.startsWith("col-")) {
       el.attribs = { class: `wp-col wp-col-${mark.slice(4)}${$el.is(".lvca-grid-item") ? " wp-center" : ""}` };
     }
@@ -494,7 +504,7 @@ async function cleanContent(html) {
     ],
     allowedAttributes: {
       a: ["href", "target", "rel"],
-      img: ["src", "alt", "width", "height"],
+      img: ["src", "alt", "width", "height", "style"],
       h1: ["style"], h2: ["style"], h3: ["style"], h4: ["style"], h5: ["style"], h6: ["style"], p: ["style"],
       iframe: ["src", "width", "height", "allowfullscreen", "title"],
       video: ["src", "poster", "controls", "width", "height"],
@@ -503,7 +513,7 @@ async function cleanContent(html) {
       th: ["colspan", "rowspan"],
     },
     allowedClasses: {
-      div: ["wp-row", "wp-col", /^wp-col-\d+$/, "wp-gallery", "wp-carousel", "wp-hero", "wp-hero-text", "wp-center", "wp-team"],
+      div: ["wp-row", "wp-posts", "wp-col", /^wp-col-\d+$/, "wp-gallery", "wp-carousel", "wp-hero", "wp-hero-text", "wp-center", "wp-team"],
       h1: ["wp-section-title", "wp-card-title"], h2: ["wp-section-title", "wp-card-title"],
       h3: ["wp-section-title", "wp-card-title"], h4: ["wp-section-title", "wp-card-title"],
       figure: ["alignleft", "alignright", "aligncenter"],
@@ -515,6 +525,7 @@ async function cleanContent(html) {
       "*": {
         color: [/^#[0-9a-f]{3,8}$/i, /^rgba?\([\d\s.,%]+\)$/i],
         "text-align": [/^(left|right|center|justify)$/],
+        "max-width": [/^\d+(px|%)$/],
       },
     },
     allowedSchemesByTag: { iframe: ["https"] },
@@ -541,6 +552,7 @@ async function extract(link, selectors) {
   if (!res.ok) throw new Error(`HTTP ${res.status} ${link}`);
   const $ = cheerio.load(await res.text());
   const hasPostImage = $(".blog_single .post_image img").length > 0;
+  const hasTitle = $(".title_outer").length > 0;
   const $title = $(".title_outer .title").first();
   let titleImage = $title.find(".image img").attr("src") || bgUrl($title.attr("style")) || null;
   if (titleImage && !isUpload(titleImage)) titleImage = null;
@@ -550,9 +562,9 @@ async function extract(link, selectors) {
     // Slider strony głównej leży nad kontenerem treści (.content_inner > .q_slider).
     const slider = $(".q_slider").first();
     const before = slider.length && !el.find(slider).length && !el.is(slider) ? $.html(slider) : "";
-    return { html: before + (el.html() ?? ""), titleImage, hasPostImage };
+    return { html: before + (el.html() ?? ""), titleImage, hasPostImage, hasTitle };
   }
-  return { html: "", titleImage, hasPostImage };
+  return { html: "", titleImage, hasPostImage, hasTitle };
 }
 
 const excerptFrom = (html, max = 280) => {
@@ -609,7 +621,7 @@ async function importPages() {
     // Te adresy obsługuje nowy serwis (lista zapisów, blog) — treść zachowujemy jako szkic.
     const handledByApp = ["zapisy", "blog"].includes(pagePath);
     try {
-      const { html, titleImage } = await extract(p.link, [".full_width_inner", ".container_inner.default_template_holder", ".content_inner", ".entry-content"]);
+      const { html, titleImage, hasTitle } = await extract(p.link, [".full_width_inner", ".container_inner.default_template_holder", ".content_inner", ".entry-content"]);
       let content = await cleanContent(html);
       if (isThin(content) && p.content?.rendered) content = await cleanContent(p.content.rendered);
       // Okładka strony = zdjęcie z paska tytułu Bridge (bez niego strona ma zwykły pasek tytułu).
@@ -618,7 +630,7 @@ async function importPages() {
       await upsert(
         "pages",
         { "[path][$eq]": pagePath },
-        { title: decode(p.title.rendered), path: pagePath, content, cover: cover?.id ?? null },
+        { title: decode(p.title.rendered), path: pagePath, content, cover: cover?.id ?? null, showTitle: hasTitle },
         !handledByApp
       );
       stats.pages++;

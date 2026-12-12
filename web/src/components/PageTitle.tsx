@@ -16,9 +16,9 @@ export default function PageTitle({
 }) {
   if (image) {
     return (
-      <div className="relative flex h-[260px] items-center overflow-hidden bg-brown-dark md:h-[380px]">
+      <div className="relative flex h-[220px] items-center overflow-hidden bg-brown-dark md:h-[290px]">
         <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-black/35" />
+        <div className="absolute inset-0 bg-black/15" />
         <div className="relative mx-auto w-full max-w-[1100px] px-4 text-center text-white">
           <h1 className="font-display text-3xl font-bold uppercase leading-tight tracking-[2px] drop-shadow md:text-[47px]">{title}</h1>
           {subtitle && <div className="mt-2 text-white/85">{subtitle}</div>}

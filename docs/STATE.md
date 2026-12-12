@@ -20,6 +20,8 @@ mailem, blog i strony pod adresami z WordPressa, eksporty CSV w panelu.
 - Limit miejsc liczy uczestników w zgłoszeniach oczekujących i opłaconych; nieopłacone wygasają po
   24 h (cron w CMS). Wydarzenie z ceną 0 zł zapisuje bez bramki.
 - Mail z potwierdzeniem i listą uczestników; prośba o fakturę do `INVOICE_EMAIL`.
+- Formularz kontaktowy na stronie głównej („Masz pytanie? Pytaj!”) wysyła mail na `CONTACT_EMAIL`
+  (działa po skonfigurowaniu SMTP).
 - Panel: eksport listy uczestników i zestawienia wpłat (CSV) dla wybranego wydarzenia.
 - Blog (`/blog/rrrr/mm/dd/slug`), kategorie (`/blog/category/...`) i strony (`/o-nas`,
   `/imprezy/kociol`…) pod tymi samymi adresami co w WordPressie; sitemap, robots, JSON-LD.
@@ -34,7 +36,8 @@ mailem, blog i strony pod adresami z WordPressa, eksporty CSV w panelu.
 
 ## Co dalej
 
-- Ponowny import z poprawkami układu i porównanie zrzutów z oryginałem (komputer Bartosza).
+- Dalsze porównanie z oryginałem po kolejnym imporcie (komputer Bartosza); rezerwacja wiaty
+  (Bookero czy nowy system — pytanie do Bartosza).
 - Przeniesienie całej strony (D-07): przegląd stron, przekierowania, wyłączenie WP.
 - Dane konta Axepta Korpusu (sandbox, potem produkcja), SMTP, `INVOICE_EMAIL`.
 - Wdrożenie na VPS Wrzosa (Docker + Caddy, `docs/srodowiska/produkcja.md`) — czeka na zgodę Bartosza; potem DNS i przekierowania.

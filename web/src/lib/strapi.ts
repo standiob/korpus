@@ -82,6 +82,7 @@ export interface Page {
   path: string;
   content?: string | null;
   cover?: StrapiMedia | null;
+  showTitle?: boolean | null;
   attachments?: (StrapiMedia & { name?: string })[] | null;
 }
 

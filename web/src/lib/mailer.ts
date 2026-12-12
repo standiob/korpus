@@ -45,14 +45,14 @@ function formatSmtpError(err: unknown): string {
     .join(" | ");
 }
 
-async function send(to: string, subject: string, text: string) {
+async function send(to: string, subject: string, text: string, replyTo?: string) {
   const transport = getTransport();
   if (!transport) {
     console.info(`[mailer] SMTP nieskonfigurowany — pomijam e-mail "${subject}" do ${to}`);
     return;
   }
   try {
-    const info = await transport.sendMail({ from: FROM, to, subject, text });
+    const info = await transport.sendMail({ from: FROM, to, subject, text, replyTo });
     console.info(
       `[mailer] Wysłano "${subject}" → ${to}` + (info.messageId ? ` (id=${info.messageId})` : "")
     );
@@ -129,3 +129,19 @@ export async function sendInvoiceRequest(reg: Registration) {
 
   await send(invoiceContact, `Faktura — ${reg.lastName} ${reg.firstName} (${title})`, text);
 }
+
+/** Wiadomość z formularza kontaktowego (strona główna) do skrzynki Korpusu. */
+export async function sendContactMessage(msg: { name: string; email: string; message: string }) {
+  const to = process.env.CONTACT_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+  if (!to) {
+    console.info("[mailer] Brak CONTACT_EMAIL — pomijam wiadomość z formularza kontaktowego");
+    return;
+  }
+  await send(
+    to,
+    `Wiadomość ze strony od: ${msg.name}`,
+    [`Od: ${msg.name} <${msg.email}>`, "", msg.message].join("\n"),
+    msg.email
+  );
+}
+

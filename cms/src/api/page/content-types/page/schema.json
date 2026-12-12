@@ -30,6 +30,11 @@
         "images"
       ]
     },
+    "showTitle": {
+      "type": "boolean",
+      "default": true,
+      "description": "Pokazuj pasek z tytułem strony (w WordPressie niektóre strony go nie miały)"
+    },
     "attachments": {
       "type": "media",
       "multiple": true,

@@ -79,6 +79,7 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       MAIL_FROM: ${MAIL_FROM:-Złotowski Korpus Ekspedycyjny <no-reply@korpus.com.pl>}
       INVOICE_EMAIL: ${INVOICE_EMAIL:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-kontakt@korpus.com.pl}
       NEXT_PUBLIC_CONTACT_PHONE: ${NEXT_PUBLIC_CONTACT_PHONE:-}
       NEXT_PUBLIC_ANALYTICS_SRC: ${NEXT_PUBLIC_ANALYTICS_SRC:-}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ORG } from "@/lib/site";
+import SocialIcons from "@/components/SocialIcons";
 
 /** Stopka jak na korpus.com.pl: dane stowarzyszenia i „Kim jesteśmy?”. */
 export default function Footer() {
@@ -23,6 +24,9 @@ export default function Footer() {
         <div>
           <h5 className="font-display text-lg font-semibold tracking-[1px] text-amber">Kim Jesteśmy?</h5>
           <p className="mt-4 leading-7">{ORG.about}</p>
+          <div className="mt-5">
+            <SocialIcons />
+          </div>
           <p className="mt-4">
             <Link href="/polityka-prywatnosci" className="underline hover:text-amber">
               Polityka prywatności

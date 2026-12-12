@@ -24,7 +24,11 @@ export default async function CmsPage({ params }: Props) {
   const img = mediaUrl(page.cover);
   return (
     <>
-      <PageTitle title={page.title} image={img} />
+      {page.showTitle === false ? (
+        <h1 className="sr-only">{page.title}</h1>
+      ) : (
+        <PageTitle title={page.title} image={img} />
+      )}
       <div className="mx-auto max-w-[1100px] px-4 py-12">
         {page.content && <CmsContent markdown={page.content} />}
         {!!page.attachments?.length && (
