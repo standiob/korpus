@@ -38,3 +38,14 @@ zespół w jednej kolumnie, brak nagłówków ze zdjęciem i przycisków, surowe
 `wp-hero`/`wp-button`, shortcody → przyciski, fallback do REST, warianty www/http hosta, wideo) i we
 froncie (HTML bez markdown, CSS siatek, `PageTitle` ze zdjęciem, kategorie w nagłówku wpisu, treść
 `strona-glowna` zamiast domyślnego baneru). Sprawdzone: typy, lint, build, atrapa WP + render.
+
+## 2026-12-12 — druga runda dopasowania do oryginału
+
+Po drugim imporcie: shortcodów 0, puste wpisy 0, galerie/kolumny/przyciski/filmy zgodne. Na podstawie
+prawdziwych znaczników (fragmenty przekazane z komputera Bartosza, nie do repo — repo jest publiczne)
+dodane: slider Revolution 7 (tło z `<noscript>`, tytuł, przycisk ZAPISY), siatki Livemesh
+(`lvca-grid-desktop-N`) i `vc_grid`, galerie Gutenberga z podpisami, karuzela `qode_image_gallery_holder`,
+zagnieżdżone `ol` („1. 1.”), `figure.alignleft` i `has-text-align-*`, adresy CDN Jetpacka (i2.wp.com),
+kontener `.entry-content` (pusty szablon WPBakery), ramki z dowolnych hostów https (Traseo), kolor i
+wyrównanie nagłówków z inline style, usunięcie formularzy CF7 i „Load more”. Strony bez paska tytułu ze
+zdjęciem nie dostają obrazu wyróżniającego jako nagłówka; okładka wpisu nie dubluje plakatu z treści.

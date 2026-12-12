@@ -40,6 +40,8 @@ export default async function PostPage({ params }: Props) {
   const post = await load(await params);
   if (!post) notFound();
   const img = mediaUrl(post.cover);
+  // Plakat bywa jednocześnie obrazem wyróżniającym i pierwszym obrazem treści — pokazujemy raz.
+  const coverInContent = !!post.cover?.url && !!post.content?.includes(post.cover.url);
   return (
     <>
       <JsonLd
@@ -70,11 +72,16 @@ export default async function PostPage({ params }: Props) {
         }
       />
       <article className="mx-auto max-w-[860px] px-4 py-12">
-        {img && (
-          <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded bg-sand">
-            <Image src={img} alt={post.cover?.alternativeText ?? post.title} fill priority
-              sizes="(min-width: 860px) 860px, 100vw" className="object-cover" />
-          </div>
+        {img && !coverInContent && (
+          <Image
+            src={img}
+            alt={post.cover?.alternativeText ?? post.title}
+            width={post.cover?.width ?? 1200}
+            height={post.cover?.height ?? 800}
+            priority
+            sizes="(min-width: 860px) 860px, 100vw"
+            className="mb-8 h-auto w-full rounded"
+          />
         )}
         {post.event && (
           <p className="mb-8 rounded bg-sand p-4 text-center">
