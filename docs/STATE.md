@@ -1,6 +1,6 @@
 # STATE — Korpus
 
-Stan na: 2026-12-11
+Stan na: 2026-12-12
 
 ## Gdzie jesteśmy
 
@@ -23,14 +23,19 @@ mailem, blog i strony pod adresami z WordPressa, eksporty CSV w panelu.
 - Panel: eksport listy uczestników i zestawienia wpłat (CSV) dla wybranego wydarzenia.
 - Blog (`/blog/rrrr/mm/dd/slug`), kategorie (`/blog/category/...`) i strony (`/o-nas`,
   `/imprezy/kociol`…) pod tymi samymi adresami co w WordPressie; sitemap, robots, JSON-LD.
-- Skrypt `scripts/wp-import` przenosi kategorie, strony, wpisy i media z WordPressa (sprawdzony na
-  atrapie WordPressa; na prawdziwej stronie jeszcze nieuruchomiony).
+- Skrypt `scripts/wp-import` przenosi kategorie, strony, wpisy i media z WordPressa. Pełny import
+  z korpus.com.pl uruchomiony 2026-12-11 na komputerze Bartosza (C:\SMART\Korpus\korpus, lokalny
+  Strapi): 37 kategorii, 47 stron, 137 wpisów, 1709 plików, 7 plików nie do pobrania (brak na
+  starej stronie albo uszkodzone).
+- Import odtwarza układ WPBakery: wiersze i kolumny (`wp-row`, `wp-col-N`), galerie w siatce
+  (`wp-gallery`), slider jako duże zdjęcie (`wp-hero`), przyciski (`wp-button`), zdjęcie z paska
+  tytułu Bridge jako nagłówek strony; niewyrenderowane shortcody zamienia na przyciski albo usuwa;
+  wpis z samych shortcodów bierze treść z REST API. Treść z WP renderowana jako HTML (bez markdown).
 
 ## Co dalej
 
-- Przeniesienie całej strony (D-07): import, przegląd stron WPBakery, przekierowania, wyłączenie WP.
-- Import treści z korpus.com.pl (skrypt uruchamiany z maszyny, która widzi stronę — np. VPS).
-- Strona główna: zdjęcie z karuzeli, kafelki i zespół jako strona `strona-glowna` (z importu).
+- Ponowny import z poprawkami układu i porównanie zrzutów z oryginałem (komputer Bartosza).
+- Przeniesienie całej strony (D-07): przegląd stron, przekierowania, wyłączenie WP.
 - Dane konta Axepta Korpusu (sandbox, potem produkcja), SMTP, `INVOICE_EMAIL`.
 - Wdrożenie na VPS Wrzosa (Docker + Caddy, `docs/srodowiska/produkcja.md`) — czeka na zgodę Bartosza; potem DNS i przekierowania.
 

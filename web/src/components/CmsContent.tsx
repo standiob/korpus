@@ -53,7 +53,9 @@ function renderMarkdown(markdown: string): string {
 
 /** Renderuje treść richtext (markdown/HTML) z CMS. */
 export default function CmsContent({ markdown }: { markdown: string }) {
-  const html = styleTables(renderMarkdown(markdown));
+  // Treść przeniesiona z WordPressa jest już HTML-em — markdown by ją zniekształcił (np. listy).
+  const isHtml = markdown.trimStart().startsWith("<");
+  const html = styleTables(isHtml ? markdown : renderMarkdown(markdown));
   return (
     <div
       className="prose-cms max-w-none"

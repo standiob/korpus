@@ -14,7 +14,7 @@
  * Uruchomienie (z maszyny, która widzi korpus.com.pl i Strapi):
  *   npm install
  *   STRAPI_URL=https://cms.korpus.com.pl STRAPI_TOKEN=... node import.mjs [--wp https://korpus.com.pl]
- *     [--only categories,pages,posts] [--limit 5] [--dry-run]
+ *     [--only categories,pages,posts] [--limit 5] [--dry-run [--dump]]
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -94,6 +94,7 @@ async function findOne(collection, filters) {
 }
 
 async function upsert(collection, filters, data, publish = true) {
+  if (DRY && args.includes("--dump")) console.log(JSON.stringify(data, null, 1));
   const existing = DRY ? null : await findOne(collection, filters);
   const status = publish ? "?status=published" : "";
   if (existing) {
@@ -140,10 +141,13 @@ const publicMediaUrl = (url) =>
 
 // ---------- Czyszczenie HTML ----------
 
+const normHost = (h) => h.toLowerCase().replace(/^www\./, "");
+const isWpHost = (u) => normHost(u.host) === normHost(WP_HOST);
+
 const isUpload = (u) => {
   try {
     const x = new URL(u, WP);
-    return x.host === WP_HOST && x.pathname.includes("/wp-content/uploads/");
+    return isWpHost(x) && x.pathname.includes("/wp-content/uploads/");
   } catch {
     return false;
   }
@@ -160,17 +164,179 @@ function bestImageSrc($img) {
       .sort((a, b) => b.w - a.w)[0];
     if (best?.u) return best.u;
   }
-  return $img.attr("data-src") || $img.attr("data-lazy-src") || $img.attr("src");
+  return $img.attr("data-src") || $img.attr("data-lazy-src") || $img.attr("data-lazyload") || $img.attr("src");
+}
+
+const bgUrl = (style) => style?.match(/background(?:-image)?\s*:[^;]*url\(\s*['"]?([^'")]+)['"]?\s*\)/i)?.[1] ?? null;
+const sizeless = (u) => u.split("?")[0].replace(/-\d+x\d+(\.\w+)$/, "$1");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/**
+ * Shortcody, których WordPress nie wyrenderował (np. [vc_cta … btn_title="MAPA" btn_link="url:…"],
+ * [nd_options_spacer …]): przyciski zamieniamy na link-przycisk, resztę usuwamy, zostawiając treść.
+ */
+function convertShortcodes(html) {
+  return html.replace(
+    /\[(\/?)([a-z][a-z0-9]*_[a-z0-9_]+|contact-form-7|bookero[\w-]*)((?:\s[^\]]*)?)\]/gi,
+    (_m, closing, name, rawAttrs) => {
+      if (closing) return "";
+      const attrsText = rawAttrs.replace(/&#8221;|&#8243;|&#8220;|&quot;|[”″“„]/g, '"');
+      const attrs = {};
+      for (const [, k, v] of attrsText.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)) attrs[k] = v;
+      let out = "";
+      if (/cta/i.test(name) && attrs.h2) out += `<h2>${esc(attrs.h2)}</h2>`;
+      const title = attrs.btn_title || (/btn|button/i.test(name) ? attrs.title : null);
+      const rawLink = attrs.btn_link || attrs.link || attrs.url || attrs.href;
+      if (title && rawLink) {
+        let href = rawLink;
+        const m = rawLink.match(/(?:^|\|)url:([^|]*)/);
+        if (m) href = m[1];
+        try {
+          href = decodeURIComponent(href);
+        } catch {
+          /* zostaw */
+        }
+        out += `<p><a class="qbutton" href="${esc(href)}">${esc(title)}</a></p>`;
+      }
+      return out;
+    }
+  );
+}
+
+const GALLERY = [
+  ".qode-advanced-image-gallery", ".wpb_gallery", ".gallery", ".wpb_image_grid", ".gallery_holder",
+  ".q_image_gallery", ".qode-image-gallery", ".tiled-gallery", ".wp-block-gallery",
+].join(", ");
+const SLIDER = [".qode_slider", ".carousel.slide", ".rev_slider_wrapper", "rs-module-wrap", ".q_slider"].join(", ");
+const BUTTON = "a.qbutton, a.vc_btn3, a.qode-btn, a.vc_general, .vc_btn3-container a, a.wp-block-button__link";
+
+/** Przekształca znaczniki WPBakery/Bridge na proste klasy nowego serwisu (wp-row, wp-col-N, wp-gallery…). */
+function restructure($) {
+  const outermost = (sel) => $(sel).filter((_, el) => !$(el).parents(sel).length);
+
+  // Slider (strona główna): zostaje pierwszy slajd jako duże zdjęcie.
+  outermost(SLIDER).each((_, el) => {
+    const $s = $(el);
+    let src = null;
+    $s.find("img, [style*='background'], [data-lazyload]").each((_, n) => {
+      if (src) return;
+      const $n = $(n);
+      src = n.tagName === "img" ? bestImageSrc($n) : bgUrl($n.attr("style")) || $n.attr("data-lazyload");
+    });
+    $s.replaceWith(src ? `<div class="wp-hero"><img src="${esc(src)}" alt=""></div>` : "");
+  });
+
+  // Galerie: siatka miniatur z linkiem do pełnego zdjęcia.
+  outermost(GALLERY).each((_, el) => {
+    const $g = $(el);
+    const seen = new Set();
+    const items = [];
+    $g.find("img").each((_, img) => {
+      const $img = $(img);
+      const src = bestImageSrc($img);
+      if (!src || seen.has(sizeless(src))) return;
+      seen.add(sizeless(src));
+      const href = $img.closest("a").attr("href");
+      const full = href && isUpload(href) && /\.(jpe?g|png|gif|webp)$/i.test(href.split("?")[0]) ? href : src;
+      items.push(`<a href="${esc(full)}" target="_blank"><img src="${esc(full)}" alt="${esc($img.attr("alt") || "")}"></a>`);
+    });
+    $g.replaceWith(items.length ? `<div class="wp-gallery">${items.join("")}</div>` : "");
+  });
+
+  // Tła z obrazem w kolumnach (kafelki) → zwykły obraz na początku elementu.
+  $("[style*='background']").each((_, el) => {
+    const $el = $(el);
+    const src = bgUrl($el.attr("style"));
+    if (src && isUpload(src) && !$el.find("img").length && $el.closest(".wpb_column").length) {
+      $el.prepend(`<img src="${esc(src)}" alt="">`);
+    }
+  });
+
+  // Zespół (Bridge q_team): imię i funkcja w osobnych wierszach.
+  $(".q_team_name, .q_team_title_holder h4").each((_, el) => {
+    el.tagName = "h4";
+  });
+  $(".q_team_position, .q_team_title_holder > span:not(.q_team_name)").each((_, el) => {
+    el.tagName = "p";
+  });
+
+  $(BUTTON).each((_, el) => {
+    $(el).attr("data-wp", "button");
+  });
+  $(".wpb_column, .vc_column_container").each((_, el) => {
+    const cls = $(el).attr("class") || "";
+    const n = cls.match(/vc_col-sm-(\d+)/)?.[1] || cls.match(/vc_col-(?:xs|md|lg)-(\d+)/)?.[1] || "12";
+    $(el).attr("data-wp", `col-${n}`);
+  });
+  $(".vc_row, .wpb_row").each((_, el) => {
+    $(el).attr("data-wp", "row");
+  });
+
+  // Kontenery bez znaczenia rozpakowujemy (od najgłębszych); blok z gołym tekstem staje się akapitem.
+  const BLOCKS = "div, section, article, header, footer, aside, main, nav";
+  for (const el of $(BLOCKS).toArray().reverse()) {
+    const $el = $(el);
+    const mark = $el.attr("data-wp");
+    const cls = $el.attr("class") || "";
+    if (mark === "row") el.attribs = { class: "wp-row" };
+    else if (mark?.startsWith("col-")) el.attribs = { class: `wp-col wp-col-${mark.slice(4)}` };
+    else if (/\bwp-(gallery|hero)\b/.test(cls)) el.attribs = { class: cls.match(/wp-(gallery|hero)/)[0] };
+    else {
+      const hasText = el.children.some((c) => c.type === "text" && c.data.trim());
+      if (hasText) {
+        el.tagName = "p";
+        el.attribs = {};
+      } else {
+        $el.replaceWith($el.contents());
+      }
+    }
+  }
+  $("a[data-wp=button]").each((_, el) => {
+    $(el).removeAttr("data-wp").attr("class", "wp-button");
+  });
+  // Przyciski ze shortcodów
+  $("a.qbutton").attr("class", "wp-button");
+}
+
+/** Po sanitizacji: puste kontenery precz, wiersz z jedną kolumną rozpakowany. */
+function tidy(html) {
+  const $ = cheerio.load(html, null, false);
+  const hasMedia = ($el) => $el.find("img, iframe, video").length > 0;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    $("div, p").each((_, el) => {
+      const $el = $(el);
+      if (!$el.text().trim() && !hasMedia($el)) {
+        $el.remove();
+        changed = true;
+      }
+    });
+  }
+  for (const el of $("div.wp-row").toArray().reverse()) {
+    const $row = $(el);
+    const cols = $row.children("div.wp-col");
+    if (cols.length <= 1) {
+      cols.each((_, c) => $(c).replaceWith($(c).contents()));
+      $row.replaceWith($row.contents());
+    }
+  }
+  $("div.wp-col").each((_, el) => {
+    const $c = $(el);
+    if (!$c.parent().is("div.wp-row")) $c.replaceWith($c.contents());
+  });
+  return $.html();
 }
 
 async function cleanContent(html) {
-  const $ = cheerio.load(html, null, false);
-  $("script, style, noscript, .vc_empty_space, .post_info, h2.entry_title, .date, .post_image, [id^=bookero]").remove();
+  const $ = cheerio.load(convertShortcodes(html), null, false);
+  $("script, style, noscript, .vc_empty_space, .post_info, h2.entry_title, .date, .post_image, [id^=bookero], .bookero").remove();
   $("iframe").each((_, el) => {
     const $el = $(el);
     const real = $el.attr("data-src-cmplz") || $el.attr("data-src");
     if (real) $el.attr("src", real);
   });
+  restructure($);
 
   // Obrazy: pobierz do Strapi i podmień adresy
   for (const el of $("img").toArray()) {
@@ -184,6 +350,18 @@ async function cleanContent(html) {
     }
     $img.removeAttr("srcset").removeAttr("sizes").removeAttr("data-src").removeAttr("loading");
   }
+  // Wideo z biblioteki WP
+  for (const el of $("video, video source").toArray()) {
+    const $v = $(el);
+    for (const attr of ["src", "poster"]) {
+      const v = $v.attr(attr);
+      if (v && isUpload(v)) {
+        const m = await importMedia(new URL(v, WP).href);
+        if (m) $v.attr(attr, publicMediaUrl(m.url));
+      }
+    }
+    if (el.tagName === "video") $v.attr("controls", "");
+  }
   // Linki: pliki z uploads → Strapi, wewnętrzne → ścieżki względne
   for (const el of $("a[href]").toArray()) {
     const $a = $(el);
@@ -194,7 +372,7 @@ async function cleanContent(html) {
     } else {
       try {
         const u = new URL(href, WP);
-        if (u.host === WP_HOST) {
+        if (isWpHost(u) && /^https?:$/.test(u.protocol)) {
           $a.attr("href", (u.pathname.replace(/\/+$/, "") || "/") + u.search + u.hash);
         }
       } catch {
@@ -207,16 +385,22 @@ async function cleanContent(html) {
     allowedTags: [
       "h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr", "strong", "b", "em", "i", "u", "s",
       "blockquote", "ul", "ol", "li", "a", "img", "figure", "figcaption", "table", "thead",
-      "tbody", "tfoot", "tr", "th", "td", "iframe", "span", "sup", "sub",
+      "tbody", "tfoot", "tr", "th", "td", "iframe", "span", "sup", "sub", "div", "video", "source",
     ],
     allowedAttributes: {
       a: ["href", "target", "rel"],
       img: ["src", "alt", "width", "height"],
       iframe: ["src", "width", "height", "allowfullscreen", "title"],
+      video: ["src", "poster", "controls", "width", "height"],
+      source: ["src", "type"],
       td: ["colspan", "rowspan"],
       th: ["colspan", "rowspan"],
     },
-    allowedIframeHostnames: ["www.youtube.com", "youtube.com", "www.youtube-nocookie.com", "www.google.com", "player.vimeo.com", "www.facebook.com"],
+    allowedClasses: {
+      div: ["wp-row", "wp-col", /^wp-col-\d+$/, "wp-gallery", "wp-hero"],
+      a: ["wp-button"],
+    },
+    allowedIframeHostnames: ["www.youtube.com", "youtube.com", "www.youtube-nocookie.com", "www.google.com", "player.vimeo.com", "www.facebook.com", "calendar.google.com", "docs.google.com"],
     exclusiveFilter: (frame) =>
       ["p", "span", "strong", "em", "i", "b", "h2", "h3", "h4"].includes(frame.tag) &&
       !frame.text.trim() &&
@@ -224,27 +408,34 @@ async function cleanContent(html) {
       !/<(img|iframe|br)/.test(frame.text),
   });
 
-  // Markdown traktuje wcięcia 4+ spacji jako kod — spłaszczamy białe znaki między tagami.
-  return clean
+  // Treść renderujemy jako HTML; spłaszczamy białe znaki między tagami.
+  return tidy(clean)
     .replace(/ /g, " ")
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean)
     .join("\n")
     .replace(/>\s+</g, "><")
-    .replace(/(<\/(p|h[1-6]|ul|ol|table|figure|blockquote|iframe)>)/g, "$1\n\n")
+    .replace(/(<\/(p|h[1-6]|ul|ol|table|figure|blockquote|iframe|div)>)/g, "$1\n")
     .trim();
 }
 
+const textLength = (html) => cheerio.load(`<div>${html}</div>`)("div").text().replace(/\s+/g, " ").trim().length;
+const isThin = (html) => textLength(html) < 40 && !/<(img|iframe|video)/.test(html);
+
+/** Treść strony WP oraz zdjęcie z nagłówka Bridge (pasek tytułu z tłem). */
 async function extract(link, selectors) {
   const res = await fetch(link);
   if (!res.ok) throw new Error(`HTTP ${res.status} ${link}`);
   const $ = cheerio.load(await res.text());
+  const $title = $(".title_outer .title").first();
+  let titleImage = $title.find(".image img").attr("src") || bgUrl($title.attr("style")) || null;
+  if (titleImage && !isUpload(titleImage)) titleImage = null;
   for (const s of selectors) {
     const el = $(s).first();
-    if (el.length) return el.html() ?? "";
+    if (el.length) return { html: el.html() ?? "", titleImage };
   }
-  return "";
+  return { html: "", titleImage };
 }
 
 const excerptFrom = (html, max = 280) => {
@@ -291,7 +482,7 @@ async function ensureCategoryMap() {
 }
 
 async function importPages() {
-  const pages = (await wpJsonAll("pages", "id,slug,link,title,featured_media,status")).slice(0, LIMIT);
+  const pages = (await wpJsonAll("pages", "id,slug,link,title,featured_media,status,content")).slice(0, LIMIT);
   const front = await fetch(`${WP}/wp-json/`).then((r) => r.json()).catch(() => ({}));
   for (const p of pages) {
     let pagePath = decodeURIComponent(new URL(p.link).pathname).replace(/^\/+|\/+$/g, "");
@@ -301,9 +492,11 @@ async function importPages() {
     // Te adresy obsługuje nowy serwis (lista zapisów, blog) — treść zachowujemy jako szkic.
     const handledByApp = ["zapisy", "blog"].includes(pagePath);
     try {
-      const raw = await extract(p.link, [".full_width_inner", ".container_inner.default_template_holder", ".content_inner"]);
-      const content = await cleanContent(raw);
-      const fm = await wpMediaUrl(p.featured_media);
+      const { html, titleImage } = await extract(p.link, [".full_width_inner", ".container_inner.default_template_holder", ".content_inner"]);
+      let content = await cleanContent(html);
+      if (isThin(content) && p.content?.rendered) content = await cleanContent(p.content.rendered);
+      // Okładka strony = zdjęcie z paska tytułu Bridge; w razie braku obraz wyróżniający.
+      const fm = titleImage ? { url: new URL(titleImage, WP).href, alt: "" } : await wpMediaUrl(p.featured_media);
       const cover = fm ? await importMedia(fm.url, fm.alt) : null;
       await upsert(
         "pages",
@@ -321,11 +514,13 @@ async function importPages() {
 
 async function importPosts() {
   await ensureCategoryMap();
-  const posts = (await wpJsonAll("posts", "id,slug,link,date_gmt,title,categories,featured_media")).slice(0, LIMIT);
+  const posts = (await wpJsonAll("posts", "id,slug,link,date_gmt,title,categories,featured_media,content")).slice(0, LIMIT);
   for (const p of posts) {
     try {
-      const raw = await extract(p.link, [".blog_single .post_text_inner", ".post_text_inner", ".post_content_holder"]);
-      const content = await cleanContent(raw);
+      const { html } = await extract(p.link, [".blog_single .post_text_inner", ".post_text_inner", ".post_content_holder"]);
+      let content = await cleanContent(html);
+      // Wpis złożony tylko z shortcodów: bierzemy treść z REST API.
+      if (isThin(content) && p.content?.rendered) content = await cleanContent(p.content.rendered);
       const fm = await wpMediaUrl(p.featured_media);
       const cover = fm ? await importMedia(fm.url, fm.alt) : null;
       const slug = decodeURIComponent(p.slug);

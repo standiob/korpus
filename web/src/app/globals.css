@@ -146,3 +146,95 @@ h6 {
 .prose-cms table {
   border-collapse: collapse;
 }
+
+/* Układ przeniesiony z WPBakery (import WordPressa): wiersze, kolumny, galerie, przyciski */
+.prose-cms .wp-row {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+@media (min-width: 768px) {
+  .prose-cms .wp-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .prose-cms .wp-col-1 { grid-column: span 1; }
+  .prose-cms .wp-col-2 { grid-column: span 2; }
+  .prose-cms .wp-col-3 { grid-column: span 3; }
+  .prose-cms .wp-col-4 { grid-column: span 4; }
+  .prose-cms .wp-col-5 { grid-column: span 5; }
+  .prose-cms .wp-col-6 { grid-column: span 6; }
+  .prose-cms .wp-col-7 { grid-column: span 7; }
+  .prose-cms .wp-col-8 { grid-column: span 8; }
+  .prose-cms .wp-col-9 { grid-column: span 9; }
+  .prose-cms .wp-col-10 { grid-column: span 10; }
+  .prose-cms .wp-col-11 { grid-column: span 11; }
+  .prose-cms .wp-col-12 { grid-column: span 12; }
+}
+.prose-cms .wp-col > :first-child {
+  margin-top: 0;
+}
+.prose-cms .wp-col img {
+  width: 100%;
+  margin: 0 0 0.75rem;
+}
+.prose-cms .wp-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+@media (min-width: 768px) {
+  .prose-cms .wp-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.prose-cms .wp-gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin: 0;
+  transition: opacity 0.2s;
+}
+.prose-cms .wp-gallery a:hover img {
+  opacity: 0.85;
+}
+.prose-cms .wp-hero {
+  margin: 0 0 2rem;
+}
+.prose-cms .wp-hero img {
+  width: 100%;
+  max-height: 560px;
+  object-fit: cover;
+  margin: 0;
+}
+.prose-cms a.wp-button {
+  display: inline-block;
+  margin: 0.5rem 0.5rem 0.5rem 0;
+  padding: 0.7rem 1.6rem;
+  border-radius: 4px;
+  background: var(--color-brown);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 0.2s;
+}
+.prose-cms a.wp-button:hover {
+  background: var(--color-sea);
+  color: #fff;
+}
+.prose-cms video {
+  width: 100%;
+  margin: 1rem 0;
+}
+.prose-cms iframe {
+  width: 100%;
+}
+.prose-cms iframe[src*="youtube"],
+.prose-cms iframe[src*="vimeo"],
+.prose-cms iframe[src*="facebook.com/plugins/video"] {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}

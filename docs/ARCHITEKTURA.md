@@ -12,7 +12,7 @@
 | Klient CMS | `web/src/lib/strapi.ts` | REST Strapi; treści publiczne bez tokenu, zgłoszenia tylko z tokenem. |
 | CMS | `cms/` | Strapi 5: `event` (+komponent `event.option`), `registration` (+komponent `registration.participant`), `post`, `category`, `page`. Cron wygasza nieopłacone zgłoszenia po 24 h. |
 | Eksporty | `cms/src/plugins/registration-exports` | Panel „Eksporty”: CSV uczestników i wpłat dla wybranego wydarzenia (tylko opłacone). |
-| Import WP | `scripts/wp-import/import.mjs` | WP REST (lista) + wyrenderowany HTML (treść) → czyszczenie → Strapi; media do biblioteki Strapi. |
+| Import WP | `scripts/wp-import/import.mjs` | WP REST (lista) + wyrenderowany HTML (treść) → przebudowa WPBakery na klasy `wp-row`/`wp-col-N`/`wp-gallery`/`wp-hero`/`wp-button` → sanitizacja → Strapi (HTML); media do biblioteki Strapi. `CmsContent` renderuje treść zaczynającą się od `<` jako HTML, resztę jako markdown. |
 
 ## Przepływ zapisu
 

@@ -24,20 +24,28 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="bg-brown-dark text-white">
-        <div className="mx-auto max-w-[1100px] px-4 py-16 text-center md:py-24">
-          <p className="font-display text-sm font-semibold uppercase tracking-[3px] text-amber">
-            Przewodnik po przygodach w Wielkopolsce
-          </p>
-          <h1 className="mt-4 font-display text-3xl font-bold uppercase tracking-[2px] md:text-5xl">
-            {ORG.shortName}
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-white/85">{ORG.about}</p>
-          <Link href="/zapisy" className="mt-8 inline-block rounded bg-amber px-7 py-3 font-display font-bold tracking-[1px] text-ink transition-colors hover:bg-white">
-            Zapisy na wydarzenia
-          </Link>
-        </div>
-      </section>
+      {/* Treść strony głównej z WordPressa (slider, kafelki, zespół); bez niej — baner domyślny. */}
+      {home?.content ? (
+        <section className="mx-auto max-w-[1100px] px-4 py-10">
+          <h1 className="sr-only">{ORG.name}</h1>
+          <CmsContent markdown={home.content} />
+        </section>
+      ) : (
+        <section className="bg-brown-dark text-white">
+          <div className="mx-auto max-w-[1100px] px-4 py-16 text-center md:py-24">
+            <p className="font-display text-sm font-semibold uppercase tracking-[3px] text-amber">
+              Przewodnik po przygodach w Wielkopolsce
+            </p>
+            <h1 className="mt-4 font-display text-3xl font-bold uppercase tracking-[2px] md:text-5xl">
+              {ORG.shortName}
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-white/85">{ORG.about}</p>
+            <Link href="/zapisy" className="mt-8 inline-block rounded bg-amber px-7 py-3 font-display font-bold tracking-[1px] text-ink transition-colors hover:bg-white">
+              Zapisy na wydarzenia
+            </Link>
+          </div>
+        </section>
+      )}
 
       {events.length > 0 && (
         <section className="mx-auto max-w-[1100px] px-4 py-14">
@@ -47,12 +55,6 @@ export default async function HomePage() {
               <EventCard key={e.documentId} event={e} />
             ))}
           </div>
-        </section>
-      )}
-
-      {home?.content && (
-        <section className="mx-auto max-w-[1100px] px-4 py-10">
-          <CmsContent markdown={home.content} />
         </section>
       )}
 

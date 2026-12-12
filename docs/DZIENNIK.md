@@ -2,9 +2,8 @@
 
 ## Stan otwartych ryzyk
 
-- Import z WordPressa przetestowany tylko na atrapie — prawdziwe strony WPBakery mogą wymagać
-  dopracowania czyszczenia HTML (galerie Qode, kolumny).
-- Strona główna WP to układ WPBakery (karuzela, kafelki, zespół) — po imporcie trzeba ją przejrzeć.
+- Odtwarzanie układu WPBakery (kolumny, galerie, slider, zespół) napisane na podstawie znanych
+  znaczników Bridge, sprawdzone na atrapie — wynik na prawdziwej stronie do porównania na zrzutach.
 
 ## Czeka na człowieka
 
@@ -29,3 +28,13 @@ D-07: nowy serwis zastępuje cały korpus.com.pl. D-08: zapisy online wyłączon
 `korpus`, porty 3010/1347); reverse proxy na VPS to Caddy (nagłówek `via: 1.1 Caddy`) — wpis w
 `docs/srodowiska/produkcja.md`. Wdrożenie wstrzymane decyzją Bartosza; dostęp do VPS przez SSH z
 jego komputera (Remote Control).
+
+## 2026-12-12 — import z korpus.com.pl i odtworzenie układu
+
+Pełny import na komputerze Bartosza (Remote Control): 37 kategorii, 47 stron, 137 wpisów, 1709
+plików, 7 błędów mediów. Porównanie ze zrzutami oryginału pokazało: galerie, kolumny, kafelki i
+zespół w jednej kolumnie, brak nagłówków ze zdjęciem i przycisków, surowe shortcody w 24 treściach,
+2 puste wpisy, podwójna numeracja list. Poprawki w imporcie (klasy `wp-row`/`wp-col-N`/`wp-gallery`/
+`wp-hero`/`wp-button`, shortcody → przyciski, fallback do REST, warianty www/http hosta, wideo) i we
+froncie (HTML bez markdown, CSS siatek, `PageTitle` ze zdjęciem, kategorie w nagłówku wpisu, treść
+`strona-glowna` zamiast domyślnego baneru). Sprawdzone: typy, lint, build, atrapa WP + render.

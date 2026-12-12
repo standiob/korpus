@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import CmsContent from "@/components/CmsContent";
@@ -25,13 +24,8 @@ export default async function CmsPage({ params }: Props) {
   const img = mediaUrl(page.cover);
   return (
     <>
-      <PageTitle title={page.title} />
+      <PageTitle title={page.title} image={img} />
       <div className="mx-auto max-w-[1100px] px-4 py-12">
-        {img && (
-          <div className="relative mb-8 aspect-[21/9] overflow-hidden rounded bg-sand">
-            <Image src={img} alt={page.title} fill priority sizes="1100px" className="object-cover" />
-          </div>
-        )}
         {page.content && <CmsContent markdown={page.content} />}
         {!!page.attachments?.length && (
           <ul className="mt-8 space-y-2">

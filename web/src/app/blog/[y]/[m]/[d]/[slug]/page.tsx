@@ -53,7 +53,22 @@ export default async function PostPage({ params }: Props) {
           publisher: { "@type": "Organization", name: SITE_NAME },
         }}
       />
-      <PageTitle title={post.title} subtitle={formatDate(post.date)} />
+      <PageTitle
+        title={post.title}
+        subtitle={
+          <>
+            {formatDate(post.date)}
+            {post.categories?.map((c) => (
+              <span key={c.slug}>
+                {" · "}
+                <Link href={`/blog/category/${c.slug}`} className="hover:underline">
+                  {c.name}
+                </Link>
+              </span>
+            ))}
+          </>
+        }
+      />
       <article className="mx-auto max-w-[860px] px-4 py-12">
         {img && (
           <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded bg-sand">
