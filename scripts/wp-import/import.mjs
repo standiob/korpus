@@ -244,7 +244,7 @@ function restructure($) {
       links.push({ t: "KONTAKT", href: "#kontakt" });
     }
     const text = title || links.length
-      ? `<div class="wp-hero-text">${title ? `<h2>${esc(title)}</h2>` : ""}${links.map((l) => `<a class="qbutton" href="${esc(l.href)}">${esc(l.t)}</a>`).join("")}</div>`
+      ? `<div class="wp-hero-text">${title ? `<h2>${esc(title)}</h2>` : ""}${links.length ? `<p>${links.map((l) => `<a class="qbutton" href="${esc(l.href)}">${esc(l.t)}</a>`).join(" ")}</p>` : ""}</div>`
       : "";
     $s.replaceWith(src ? `<div class="wp-hero"><img src="${esc(src.startsWith("//") ? `https:${src}` : src)}" alt="">${text}</div>` : "");
   });
@@ -384,7 +384,7 @@ function restructure($) {
     else if (mark?.startsWith("col-")) {
       el.attribs = { class: `wp-col wp-col-${mark.slice(4)}${$el.is(".lvca-grid-item") ? " wp-center" : ""}` };
     }
-    else if (/\bwp-bookero\b/.test(cls)) continue;
+    else if (/\bwp-(bookero|contact)\b/.test(cls)) continue;
     else if (/\bwp-(gallery|carousel|hero-text|hero)\b/.test(cls)) el.attribs = { class: cls.match(/wp-(gallery|carousel|hero-text|hero)/)[0] };
     else if (mark === "center" || mark === "team") el.attribs = { class: `wp-${mark}` };
     else {
@@ -418,7 +418,7 @@ function tidy(html) {
     // Puste elementy precz — z wyjątkiem tych, w których (także głębiej) jest obraz, ramka lub wideo.
     $("div, p, span, strong, em, i, b, a, h1, h2, h3, h4, h5, h6, figure").each((_, el) => {
       const $el = $(el);
-      if (!$el.text().trim() && !hasMedia($el) && !$el.is(".wp-bookero") && !$el.find(".wp-bookero").length) {
+      if (!$el.text().trim() && !hasMedia($el) && !$el.is(".wp-bookero, .wp-contact") && !$el.find(".wp-bookero, .wp-contact").length) {
         $el.remove();
         changed = true;
       }
@@ -453,14 +453,27 @@ async function cleanContent(html) {
     if (!/bookero_config/.test(code)) return;
     const id = code.match(/\bid\s*:\s*['"]([\w-]+)['"]/)?.[1];
     const type = code.match(/\btype\s*:\s*['"]([\w-]+)['"]/)?.[1] || "calendar";
+    // custom_config wybiera usługę albo kategorię (np. wiata, konkretna impreza) — bez niego widżet
+    // pokazuje domyślną usługę konta.
+    let custom = "";
+    const cc = code.match(/custom_config\s*:\s*(\{[^{}]*\})/)?.[1];
+    if (cc) {
+      try {
+        custom = JSON.stringify(JSON.parse(cc.replace(/'/g, '"').replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*}/, "}")));
+      } catch {
+        console.warn(`  ! nie udało się odczytać custom_config Bookero: ${cc}`);
+      }
+    }
     const src = code.match(/['"]((?:https?:)?\/\/[\w.-]*bookero\.pl\/[^'"]+\.js)['"]/)?.[1] || "";
     if (id && !$("[data-bookero-id]").length) {
       $(el).replaceWith(
-        `<div class="wp-bookero" data-bookero-id="${esc(id)}" data-bookero-type="${esc(type)}" data-bookero-src="${esc(src)}"></div>`
+        `<div class="wp-bookero" data-bookero-id="${esc(id)}" data-bookero-type="${esc(type)}" data-bookero-src="${esc(src)}" data-bookero-custom="${esc(custom)}"></div>`
       );
     }
   });
   $("[id^=bookero]").filter((_, el) => !$(el).is(".wp-bookero")).remove();
+  // Miejsce formularza Contact Form 7 → znacznik, w który strona wstawia własny formularz kontaktowy.
+  $(".wpcf7").first().replaceWith('<div class="wp-contact"></div>');
   $("script, style, .vc_empty_space, .bookero, form, .wpcf7, .vc_grid-load-more, .vc_grid-pagination").remove();
   $("iframe").each((_, el) => {
     const $el = $(el);
@@ -525,12 +538,12 @@ async function cleanContent(html) {
       iframe: ["src", "width", "height", "allowfullscreen", "title"],
       video: ["src", "poster", "controls", "width", "height"],
       source: ["src", "type"],
-      div: ["data-bookero-id", "data-bookero-type", "data-bookero-src"],
+      div: ["data-bookero-id", "data-bookero-type", "data-bookero-src", "data-bookero-custom"],
       td: ["colspan", "rowspan"],
       th: ["colspan", "rowspan"],
     },
     allowedClasses: {
-      div: ["wp-row", "wp-posts", "wp-col", /^wp-col-\d+$/, "wp-gallery", "wp-carousel", "wp-hero", "wp-hero-text", "wp-center", "wp-team", "wp-bookero"],
+      div: ["wp-row", "wp-posts", "wp-col", /^wp-col-\d+$/, "wp-gallery", "wp-carousel", "wp-hero", "wp-hero-text", "wp-center", "wp-team", "wp-bookero", "wp-contact"],
       h1: ["wp-section-title", "wp-card-title"], h2: ["wp-section-title", "wp-card-title"],
       h3: ["wp-section-title", "wp-card-title"], h4: ["wp-section-title", "wp-card-title"],
       figure: ["alignleft", "alignright", "aligncenter"],

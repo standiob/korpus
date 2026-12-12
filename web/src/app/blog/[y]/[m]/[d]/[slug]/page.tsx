@@ -76,7 +76,9 @@ export default async function PostPage({ params }: Props) {
             </span>
           ))}
         </p>
-        <h1 className="mb-8 mt-2 font-display text-3xl font-bold leading-tight md:text-[38px]">{post.title}</h1>
+        <h1 className="mb-8 mt-2 font-display text-2xl font-bold uppercase leading-tight tracking-[1px] text-amber md:text-[30px]">
+          {post.title}
+        </h1>
         {post.event && (
           <p className="mb-8 rounded bg-sand p-4 text-center">
             <Link href={`/zapisy/${post.event.slug}`} className="btn-primary">

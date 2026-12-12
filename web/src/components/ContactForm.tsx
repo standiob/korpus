@@ -33,8 +33,8 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto grid max-w-2xl gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} className="grid gap-4">
+      <div className="grid gap-4">
         <input name="name" required minLength={2} placeholder="Imię i nazwisko" className={input} />
         <input name="email" type="email" required placeholder="E-mail" className={input} />
       </div>
@@ -53,8 +53,8 @@ export default function ContactForm() {
       {state === "error" && (
         <p className="text-danger">Nie udało się wysłać wiadomości. Spróbuj ponownie albo napisz na Facebooku.</p>
       )}
-      <p className="text-center">
-        <button type="submit" disabled={state === "sending"} className="btn-primary">
+      <p>
+        <button type="submit" disabled={state === "sending"} className="rounded bg-sea px-7 py-3 font-display font-bold uppercase tracking-[1px] text-white transition-colors hover:bg-brown disabled:opacity-50">
           {state === "sending" ? "Wysyłanie…" : "Wyślij"}
         </button>
       </p>

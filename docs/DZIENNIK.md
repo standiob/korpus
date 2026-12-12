@@ -81,3 +81,14 @@ Nowy formularz kontaktowy na stronie głównej (`/api/contact`, `CONTACT_EMAIL`)
 Bartosz wybrał pozostawienie rezerwacji wiaty w Bookero. Import zachowuje widżet jako `div.wp-bookero`
 (id, typ, adres skryptu z bookero.pl), `CmsContent` dokłada `BookeroWidget`, który ładuje skrypt.
 Sprawdzone na atrapie WP (znacznik w treści); działanie widżetu do sprawdzenia na prawdziwej stronie.
+
+## 2026-12-12 — piąta runda
+
+Piąty import: formularz kontaktowy działa (bez SMTP wiadomość jest pomijana — przed wdrożeniem
+ustawić SMTP i `CONTACT_EMAIL`), widżet Bookero się ładuje. Poprawki: Bookero z `custom_config`
+(usługa/kategoria per strona; konfiguracja jako tablica, ponowne ładowanie skryptu po nawigacji,
+ściślejsze sprawdzenie domeny), formularz kontaktowy w miejscu dawnego CF7 (`div.wp-contact`,
+portal), przyciski slidera obok siebie (KONTAKT biały), slider na telefonie wyższy, treść w Open Sans,
+galerie bez dziur, tytuły kart wpisów, przyciski outline przezroczyste, krótka kreska pod imieniem,
+tytuł wpisu pomarańczowy wersalikami. Po każdym pullu na komputerze Bartosza czyścić `web/.next/dev`
+(stary arkusz stylów).
