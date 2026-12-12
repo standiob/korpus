@@ -92,3 +92,13 @@ portal), przyciski slidera obok siebie (KONTAKT biały), slider na telefonie wy�
 galerie bez dziur, tytuły kart wpisów, przyciski outline przezroczyste, krótka kreska pod imieniem,
 tytuł wpisu pomarańczowy wersalikami. Po każdym pullu na komputerze Bartosza czyścić `web/.next/dev`
 (stary arkusz stylów).
+
+## 2026-12-12 — szósta runda
+
+Bookero pokazuje właściwe usługi (wiata, Bezdroża, Mikołaj, 4 inne wpisy), także po nawigacji w
+aplikacji; po wejściu przez menu skrypt Bookero zgłasza w konsoli błąd `getAttribute` bez wpływu na
+działanie. Formularz kontaktowy w prawej kolumnie, KONTAKT przewija do niego. Brak różnic wysokiego
+priorytetu. Drobne: większe tytuły kart wpisów, białe pola w widżecie Bookero. Zostały kosmetyczne
+(wyśrodkowanie na /darowizny, białe tło i węższa kolumna /o-nas, „Poznaj nasz zespół”).
+Przy Operacji Lisia Kupa 2026 i Leśnej Szkole Przetrwania Bookero proponuje spływ — tak samo na starej
+stronie (do sprawdzenia w panelu Bookero przez Korpus).
